@@ -110,6 +110,7 @@ export function OfferStripSection({section, onNavigateTab = undefined}) {
       ? theme.colors.pastels.peach
       : theme.colors.pastels.mint;
     const promoImage = resolveImageSource(item.imageKey, item.imageUrl);
+    const isCutout = item.imageKey === 'promo-heart-cutout';
     const imageOnLeft =
       item.imagePosition === 'left' ||
       (item.imagePosition === undefined && Boolean(theme.festival));
@@ -123,8 +124,8 @@ export function OfferStripSection({section, onNavigateTab = undefined}) {
         pointerEvents="none">
         <Image
           source={promoImage}
-          style={styles.promoImage}
-          resizeMode="cover"
+          style={isCutout ? styles.promoCutoutImage : styles.promoImage}
+          resizeMode={isCutout ? 'contain' : 'cover'}
         />
       </View>
     ) : null;
@@ -134,7 +135,7 @@ export function OfferStripSection({section, onNavigateTab = undefined}) {
         background={section.background}
         style={{
           paddingHorizontal: theme.spacing.md,
-          paddingVertical: theme.spacing.sm,
+          paddingVertical: theme.spacing.xs,
         }}>
         <Pressable
           accessibilityRole="button"
@@ -142,15 +143,15 @@ export function OfferStripSection({section, onNavigateTab = undefined}) {
           style={({pressed}) => [
             styles.promoShell,
             {
-              borderColor: theme.colors.border,
+              borderColor: theme.colors.glassCardBorder,
               borderRadius: theme.radii.lg,
-              shadowColor: theme.colors.shadow,
+              shadowColor: promoPastel.iconColor,
               opacity: pressed ? 0.92 : 1,
             },
           ]}>
           <GradientBox
             colors={[theme.colors.surface, promoPastel.bgStart]}
-            style={[styles.promoInner, {padding: theme.spacing.sm}]}>
+            style={[styles.promoInner, {paddingHorizontal: theme.spacing.md, paddingVertical: 10}]}>
             {imageOnLeft ? imageBlock : null}
 
             <View
@@ -249,6 +250,9 @@ export function OfferStripSection({section, onNavigateTab = undefined}) {
   }
 
   const stripThumb = resolveImageSource(item.imageKey, item.imageUrl);
+  const stripForeground = theme.isDark
+    ? theme.colors.textPrimary
+    : theme.colors.onPrimary;
 
   return (
     <SectionBackground
@@ -275,13 +279,13 @@ export function OfferStripSection({section, onNavigateTab = undefined}) {
               resizeMode="cover"
             />
           ) : (
-            <AppIcon name="sparkles" color={theme.colors.onPrimary} size={18} />
+            <AppIcon name="sparkles" color={stripForeground} size={18} />
           )}
           <Text
             style={[
               styles.message,
               theme.typography.bodySmall,
-              {color: theme.colors.onPrimary},
+              {color: stripForeground},
             ]}>
             {item.message}
           </Text>
@@ -291,7 +295,7 @@ export function OfferStripSection({section, onNavigateTab = undefined}) {
             style={[
               styles.ctaBadge,
               {
-                backgroundColor: withAlpha(theme.colors.onPrimary, 0.2),
+                backgroundColor: withAlpha(stripForeground, 0.2),
                 borderRadius: theme.radii.pill,
                 paddingHorizontal: theme.spacing.sm,
                 paddingVertical: theme.spacing.xxs,
@@ -301,7 +305,7 @@ export function OfferStripSection({section, onNavigateTab = undefined}) {
               style={[
                 styles.ctaText,
                 theme.typography.caption,
-                {color: theme.colors.onPrimary},
+                {color: stripForeground},
               ]}>
               {item.ctaLabel}
             </Text>
@@ -370,8 +374,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: 112,
-    gap: 12,
+    minHeight: 92,
+    gap: 10,
   },
   promoCopy: {
     flex: 1.35,
@@ -424,9 +428,13 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   promoImage: {
-    width: 108,
-    height: 94,
-    borderRadius: 14,
+    width: 104,
+    height: 82,
+    borderRadius: 12,
+  },
+  promoCutoutImage: {
+    width: 112,
+    height: 84,
   },
   stripThumb: {
     width: 30,

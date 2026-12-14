@@ -72,9 +72,11 @@ export function HeroBannerSection({
     return null;
   }
 
-  const textForeground = theme.colors.onPrimary;
+  const textForeground = theme.isDark
+    ? theme.colors.textPrimary
+    : theme.colors.onPrimary;
   const textSubtle = withAlpha(textForeground, 0.9);
-  const pillBg = withAlpha(textForeground, 0.18);
+  const pillBg = withAlpha(textForeground, 0.16);
   const sideImageSource = resolveImageSource(rawItem.imageKey, rawItem.imageUrl);
   const isCutout = rawItem.imageKey === 'hero-doctor-cutout';
   const hasImageBackground = section.background?.kind === 'image';
@@ -274,6 +276,8 @@ export function HeroBannerSection({
                     {
                       backgroundColor: rawItem.locationText
                         ? withAlpha(theme.colors.surface, 0.2)
+                        : theme.isDark
+                        ? theme.colors.primary
                         : theme.colors.surface,
                       borderColor: rawItem.locationText
                         ? withAlpha(textForeground, 0.36)
@@ -288,7 +292,11 @@ export function HeroBannerSection({
                   {!rawItem.locationText ? (
                     <AppIcon
                       name="calendar"
-                      color={theme.colors.primary}
+                      color={
+                        theme.isDark
+                          ? theme.colors.onPrimary
+                          : theme.colors.primary
+                      }
                       size={16}
                     />
                   ) : null}
@@ -299,6 +307,8 @@ export function HeroBannerSection({
                       {
                         color: rawItem.locationText
                           ? textForeground
+                          : theme.isDark
+                          ? theme.colors.onPrimary
                           : theme.colors.textPrimary,
                       },
                     ]}>
@@ -309,6 +319,8 @@ export function HeroBannerSection({
                     color={
                       rawItem.locationText
                         ? textForeground
+                        : theme.isDark
+                        ? theme.colors.onPrimary
                         : theme.colors.textSecondary
                     }
                     size={16}

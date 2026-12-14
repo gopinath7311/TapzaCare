@@ -1,80 +1,20 @@
 import React from 'react';
-import {Pressable, StyleSheet, Text, View} from 'react-native';
-import Svg, {Circle, Path, Rect} from 'react-native-svg';
+import {Image, Pressable, StyleSheet, Text, View} from 'react-native';
 import {useTheme} from '../../theme/ThemeContext';
 import {SectionBackground} from '../common/SectionBackground';
 import {GradientBox} from '../common/GradientBox';
 import {AppIcon} from '../icons/AppIcon';
+import {resolveImageSource} from '../../assets/images';
 import {withAlpha} from '../../theme/tokens';
 
 const DEFAULT_TONES = ['sky', 'lavender', 'mint', 'peach'];
 
-function QuickVisualAccent({visualKey, color, surfaceColor}) {
-  const soft = withAlpha(color, 0.25);
-  switch (visualKey) {
-    case 'pills':
-      return (
-        <Svg width={44} height={44} viewBox="0 0 44 44" fill="none">
-          <Rect
-            x="6"
-            y="18"
-            width="20"
-            height="10"
-            rx="5"
-            transform="rotate(-22 6 18)"
-            fill={color}
-            opacity={0.75}
-          />
-          <Rect
-            x="20"
-            y="24"
-            width="18"
-            height="9"
-            rx="4.5"
-            transform="rotate(14 20 24)"
-            fill={surfaceColor}
-          />
-        </Svg>
-      );
-    case 'clock':
-      return (
-        <Svg width={44} height={44} viewBox="0 0 44 44" fill="none">
-          <Circle cx="24" cy="24" r="13" fill={soft} />
-          <Circle cx="24" cy="24" r="10" fill={surfaceColor} />
-          <Path
-            d="M24 18v6l4 2.5M14 13l3-3M34 13l-3-3"
-            stroke={color}
-            strokeWidth={2.2}
-            strokeLinecap="round"
-          />
-        </Svg>
-      );
-    case 'hearts':
-      return (
-        <Svg width={44} height={44} viewBox="0 0 44 44" fill="none">
-          <Path
-            d="M26 36s-9-5.5-11-10.5C13.5 21.5 16.5 18 20 18c2 0 3.7 1.1 4.6 2.6.9-1.5 2.6-2.6 4.6-2.6 3.5 0 6.5 3.5 5 7.5-2 5-8.2 10.5-8.2 10.5z"
-            fill={color}
-            opacity={0.85}
-          />
-          <Circle cx="33" cy="14" r="4" fill={soft} />
-        </Svg>
-      );
-    case 'stethoscope':
-    default:
-      return (
-        <Svg width={44} height={44} viewBox="0 0 44 44" fill="none">
-          <Path
-            d="M12 10v8a7 7 0 0 0 14 0v-8M19 25v4a6 6 0 0 0 12 0v-3"
-            stroke={color}
-            strokeWidth={2.4}
-            strokeLinecap="round"
-          />
-          <Circle cx="31" cy="22" r="3.5" fill={soft} stroke={color} strokeWidth={2} />
-        </Svg>
-      );
-  }
-}
+const VISUAL_KEY_TO_ASSET = {
+  stethoscope: 'qa-stethoscope',
+  pills: 'qa-pills',
+  clock: 'qa-clock',
+  hearts: 'qa-hearts',
+};
 
 export function QuickActionsSection({section, onActionPress}) {
   const theme = useTheme();
@@ -95,9 +35,9 @@ export function QuickActionsSection({section, onActionPress}) {
       background={section.background}
       style={{
         paddingHorizontal: theme.spacing.md,
-        paddingVertical: theme.spacing.sm,
+        paddingVertical: theme.spacing.xs,
       }}>
-      <View style={[styles.headerRow, {marginBottom: theme.spacing.sm}]}>
+      <View style={[styles.headerRow, {marginBottom: theme.spacing.xs}]}>
         {section.title ? (
           <Text
             numberOfLines={1}
@@ -114,7 +54,7 @@ export function QuickActionsSection({section, onActionPress}) {
         <Pressable
           accessibilityRole="button"
           onPress={() => onActionPress(actions[0]?.action ?? 'book')}
-          style={[styles.seeAllBtn, {minHeight: 36}]}>
+          style={[styles.seeAllBtn, {minHeight: 34}]}>
           <Text
             style={[
               theme.typography.caption,
@@ -141,6 +81,9 @@ export function QuickActionsSection({section, onActionPress}) {
               : item.action === 'family'
               ? 'hearts'
               : 'stethoscope');
+          const artAssetKey = VISUAL_KEY_TO_ASSET[visualKey] ?? 'qa-stethoscope';
+          const artSource = resolveImageSource(artAssetKey);
+          const hasLineBreakOrSpace = /[\s\n]/.test(item.label.trim());
 
           return (
             <Pressable
@@ -148,63 +91,78 @@ export function QuickActionsSection({section, onActionPress}) {
               accessibilityRole="button"
               onPress={() => onActionPress(item.action)}
               style={({pressed}) => [
-                styles.cardShell,
+                styles.cardShadow,
                 {
+                  backgroundColor: theme.colors.surface,
                   borderRadius: theme.radii.md,
-                  borderColor: theme.colors.border,
+                  shadowColor: pastel.iconColor,
                   opacity: pressed ? 0.88 : 1,
                 },
               ]}>
-              <GradientBox
-                colors={[pastel.bgStart, pastel.bgEnd]}
-                style={[styles.tile, {padding: theme.spacing.xs}]}>
-                <View
-                  style={[
-                    styles.iconBadge,
-                    {backgroundColor: theme.colors.surface},
-                  ]}>
-                  <AppIcon
-                    name={item.icon || 'calendar'}
-                    color={pastel.iconColor}
-                    size={17}
-                  />
-                </View>
+              <View
+                style={[
+                  styles.cardShell,
+                  {
+                    borderRadius: theme.radii.md,
+                    borderColor: withAlpha(pastel.iconColor, 0.22),
+                  },
+                ]}>
+                <GradientBox
+                  colors={[pastel.bgStart, pastel.bgEnd]}
+                  style={styles.tile}>
+                  <View style={styles.topContent}>
+                    <View
+                      style={[
+                        styles.iconBadge,
+                        {
+                          backgroundColor: withAlpha(theme.colors.surface, 0.92),
+                          borderColor: withAlpha(pastel.iconColor, 0.22),
+                        },
+                      ]}>
+                      <AppIcon
+                        name={item.icon || 'calendar'}
+                        color={pastel.iconColor}
+                        size={15}
+                      />
+                    </View>
 
-                <Text
-                  numberOfLines={2}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.76}
-                  style={[
-                    styles.tileLabel,
-                    {
-                      color: theme.colors.textPrimary,
-                      marginTop: 6,
-                    },
-                  ]}>
-                  {item.label}
-                </Text>
+                    <Text
+                      numberOfLines={hasLineBreakOrSpace ? 2 : 1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.68}
+                      style={[
+                        styles.tileLabel,
+                        {color: theme.colors.textPrimary},
+                      ]}>
+                      {item.label}
+                    </Text>
+                  </View>
 
-                <View style={styles.bottomCornerRow}>
-                  <View style={styles.visualWrap} pointerEvents="none">
-                    <QuickVisualAccent
-                      visualKey={visualKey}
-                      color={pastel.iconColor}
-                      surfaceColor={theme.colors.surface}
-                    />
+                  <View style={styles.bottomCornerRow}>
+                    {artSource ? (
+                      <Image
+                        source={artSource}
+                        style={styles.artImage}
+                        resizeMode="contain"
+                      />
+                    ) : null}
+                    <View
+                      style={[
+                        styles.arrowCircle,
+                        {
+                          backgroundColor: withAlpha(theme.colors.surface, 0.94),
+                          borderColor: withAlpha(pastel.iconColor, 0.2),
+                        },
+                      ]}>
+                      <AppIcon
+                        name="arrow-right"
+                        color={theme.colors.textPrimary}
+                        size={11}
+                      />
+                    </View>
                   </View>
-                  <View
-                    style={[
-                      styles.arrowCircle,
-                      {backgroundColor: theme.colors.surface},
-                    ]}>
-                    <AppIcon
-                      name="arrow-right"
-                      color={theme.colors.textPrimary}
-                      size={12}
-                    />
-                  </View>
-                </View>
-              </GradientBox>
+                </GradientBox>
+              </View>
             </Pressable>
           );
         })}
@@ -233,7 +191,15 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
+    alignItems: 'stretch',
     justifyContent: 'space-between',
+  },
+  cardShadow: {
+    flex: 1,
+    shadowOffset: {width: 0, height: 4},
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 3,
   },
   cardShell: {
     flex: 1,
@@ -241,19 +207,26 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   tile: {
-    minHeight: 120,
+    flex: 1,
+    minHeight: 100,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
     justifyContent: 'space-between',
   },
+  topContent: {
+    gap: 5,
+  },
   iconBadge: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
+    width: 28,
+    height: 28,
+    borderRadius: 9,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   tileLabel: {
-    fontSize: 11,
-    lineHeight: 14,
+    fontSize: 10.5,
+    lineHeight: 13,
     fontWeight: '700',
   },
   bottomCornerRow: {
@@ -262,14 +235,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: 4,
   },
-  visualWrap: {
-    marginLeft: -4,
-    marginBottom: -4,
+  artImage: {
+    width: 34,
+    height: 34,
   },
   arrowCircle: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 21,
+    height: 21,
+    borderRadius: 11,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

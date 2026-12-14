@@ -3,6 +3,7 @@ import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {useTheme} from '../../theme/ThemeContext';
 import {SectionBackground} from '../common/SectionBackground';
 import {AppIcon} from '../icons/AppIcon';
+import {withAlpha} from '../../theme/tokens';
 
 const TONE_CYCLE = ['sky', 'lavender', 'mint', 'peach'];
 
@@ -29,18 +30,21 @@ export function CategoryChipsSection({
       background={section.background}
       style={{
         paddingHorizontal: theme.spacing.md,
-        paddingTop: theme.spacing.xs,
-        paddingBottom: theme.spacing.sm,
+        paddingTop: theme.spacing.xxs,
+        paddingBottom: theme.spacing.xs,
       }}>
       <View
         style={[
           styles.cardContainer,
           {
-            backgroundColor: theme.colors.surface,
-            borderColor: theme.colors.border,
+            backgroundColor: withAlpha(
+              theme.colors.surface,
+              theme.isDark ? 0.88 : 0.94,
+            ),
+            borderColor: theme.colors.glassCardBorder,
             borderRadius: theme.radii.lg,
             shadowColor: theme.colors.shadow,
-            paddingVertical: theme.spacing.sm,
+            paddingVertical: 10,
           },
         ]}>
         <ScrollView
@@ -85,7 +89,7 @@ export function CategoryChipsSection({
                           : pastel.iconBg,
                         borderColor: isSelected
                           ? theme.colors.primary
-                          : 'transparent',
+                          : withAlpha(pastel.iconColor, 0.2),
                       },
                     ]}>
                     <AppIcon
@@ -93,7 +97,7 @@ export function CategoryChipsSection({
                       color={
                         isSelected ? theme.colors.onPrimary : pastel.iconColor
                       }
-                      size={22}
+                      size={20}
                     />
                   </View>
                   <Text
@@ -105,7 +109,7 @@ export function CategoryChipsSection({
                         color: isSelected
                           ? theme.colors.primary
                           : theme.colors.textPrimary,
-                        marginTop: 6,
+                        marginTop: 5,
                       },
                     ]}>
                     {chip.label}
@@ -124,9 +128,9 @@ const styles = StyleSheet.create({
   cardContainer: {
     borderWidth: 1,
     shadowOffset: {width: 0, height: 6},
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.08,
     shadowRadius: 14,
-    elevation: 3,
+    elevation: 4,
   },
   scrollRow: {
     flexDirection: 'row',
@@ -134,20 +138,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   scrollSlot: {
-    minWidth: 84,
+    minWidth: 82,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingVertical: 2,
   },
   divider: {
     width: 1,
-    height: 44,
+    height: 40,
   },
   iconCircle: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,

@@ -52,7 +52,10 @@ describe('SectionRenderer', () => {
     );
   });
 
-  it('renders Pongal 3-column service_grid and offer banners cleanly', () => {
+  it('renders Pongal hero, 3-column service_grid, and offer banners cleanly', () => {
+    const pongalHero = FESTIVAL_PONGAL_CONFIG.sections.find(
+      s => s.type === 'hero_banner',
+    );
     const pongalServices = FESTIVAL_PONGAL_CONFIG.sections.find(
       s => s.type === 'service_grid',
     );
@@ -62,12 +65,22 @@ describe('SectionRenderer', () => {
     const pongalOffer = FESTIVAL_PONGAL_CONFIG.sections.find(
       s => s.id === 'sec_offer_pongal',
     );
+    expect(pongalHero).toBeDefined();
     expect(pongalServices).toBeDefined();
     expect(pongalTopBanner).toBeDefined();
     expect(pongalOffer).toBeDefined();
 
     const {getByText} = renderWithProviders(
       <>
+        <SectionRenderer
+          section={pongalHero!}
+          doctors={MOCK_DOCTORS}
+          selectedCategoryFilter={null}
+          onSelectCategoryFilter={jest.fn()}
+          onQuickAction={jest.fn()}
+          onBookDoctor={jest.fn()}
+          onOpenDoctorDetail={jest.fn()}
+        />
         <SectionRenderer
           section={pongalTopBanner!}
           doctors={MOCK_DOCTORS}
@@ -99,6 +112,9 @@ describe('SectionRenderer', () => {
       FESTIVAL_PONGAL_CONFIG.theme,
     );
 
+    expect(
+      getByText('Harvest good health for your whole family'),
+    ).toBeTruthy();
     expect(getByText('Pongal Care Offers')).toBeTruthy();
     expect(getByText('Parents Full Check')).toBeTruthy();
     expect(getByText('₹999')).toBeTruthy();

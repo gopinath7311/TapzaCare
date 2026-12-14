@@ -196,6 +196,12 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
 
   const showThemeToggle = config.header?.showThemeToggle ?? true;
   const showLanguageToggle = config.header?.showLanguageToggle ?? true;
+  const headerForeground = theme.isDark
+    ? theme.colors.textPrimary
+    : theme.colors.onPrimary;
+  const headerBackdropColor = theme.isDark
+    ? theme.colors.surface
+    : theme.colors.primary;
 
   return (
     <View style={[styles.screen, {backgroundColor: theme.colors.background}]}>
@@ -220,9 +226,9 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
           style={[
             StyleSheet.absoluteFill,
             {
-              backgroundColor: theme.colors.primary,
+              backgroundColor: headerBackdropColor,
               borderBottomWidth: 1,
-              borderBottomColor: withAlpha(theme.colors.onPrimary, 0.14),
+              borderBottomColor: withAlpha(headerForeground, 0.14),
             },
             headerSolidBackdropStyle,
           ]}
@@ -233,7 +239,7 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
             <Animated.View style={[styles.brandTitleRow, brandScaleStyle]}>
               <AppIcon
                 name={theme.festival ? 'sparkles' : 'map-pin'}
-                color={theme.colors.onPrimary}
+                color={headerForeground}
                 size={18}
               />
               <Text
@@ -241,7 +247,7 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
                 style={[
                   styles.brandName,
                   theme.typography.title,
-                  {color: theme.colors.onPrimary, marginLeft: 6},
+                  {color: headerForeground, marginLeft: 6},
                 ]}>
                 {t.appName}
               </Text>
@@ -251,7 +257,7 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
                 numberOfLines={1}
                 style={[
                   theme.typography.caption,
-                  {color: withAlpha(theme.colors.onPrimary, 0.88)},
+                  {color: withAlpha(headerForeground, 0.88)},
                 ]}>
                 {clinicSubtitle}
               </Text>
@@ -283,7 +289,7 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
                       ? 'moon'
                       : 'sun'
                   }
-                  color={theme.colors.onPrimary}
+                  color={headerForeground}
                   size={15}
                 />
                 <Text
@@ -291,7 +297,7 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
                   style={[
                     theme.typography.caption,
                     {
-                      color: theme.colors.onPrimary,
+                      color: headerForeground,
                       fontWeight: '700',
                       marginLeft: 5,
                     },

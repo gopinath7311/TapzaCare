@@ -1,6 +1,6 @@
-import React, {createContext, useContext, useMemo} from 'react';
-import {FestivalConfig, PastelTone, RawThemeConfig} from '../types/config';
-import {NORMAL_DAY_CONFIG} from '../mock/configs';
+import React, { createContext, useContext, useMemo } from 'react';
+import { FestivalConfig, PastelTone, RawThemeConfig } from '../types/config';
+import { NORMAL_DAY_CONFIG } from '../mock/configs';
 import {
   ACCESSIBILITY,
   RADII,
@@ -54,6 +54,7 @@ export interface AppTheme {
     nightBg: string;
     glassSurface: string;
     glassBorder: string;
+    glassCardBorder: string;
     pastels: Record<PastelTone, PastelCardPalette>;
   };
   isDark: boolean;
@@ -73,21 +74,21 @@ export function buildThemeFromConfig(raw: RawThemeConfig): AppTheme {
   const warningBase = raw.accent;
   const errorBase = mixColors(raw.accent, raw.secondary, 0.35);
 
-  const skyAccent = mixColors(raw.secondary, raw.primary, 0.35);
-  const lavenderAccent = mixColors(raw.secondary, raw.accent, 0.3);
-  const mintAccent = raw.primary;
-  const peachAccent = raw.accent;
+  const skyAccent = mixColors('#2E8AE6', raw.secondary, 0.25);
+  const lavenderAccent = mixColors('#6F52E0', raw.secondary, 0.22);
+  const mintAccent = mixColors('#139C6E', raw.primary, 0.45);
+  const peachAccent = mixColors('#E57C29', raw.accent, 0.45);
 
   const makePastel = (baseAccent: string): PastelCardPalette => {
     const bgStart = dark
-      ? mixColors(raw.surface, baseAccent, 0.2)
-      : mixColors(raw.surface, baseAccent, 0.14);
+      ? mixColors(raw.surface, baseAccent, 0.28)
+      : mixColors(raw.surface, baseAccent, 0.24);
     const bgEnd = dark
-      ? mixColors(raw.surface, baseAccent, 0.1)
-      : mixColors(raw.surface, baseAccent, 0.05);
+      ? mixColors(raw.surface, baseAccent, 0.12)
+      : mixColors(raw.surface, baseAccent, 0.12);
     const iconBg = dark
-      ? withAlpha(baseAccent, 0.25)
-      : withAlpha(baseAccent, 0.14);
+      ? withAlpha(baseAccent, 0.28)
+      : withAlpha(baseAccent, 0.16);
     return {
       bgStart,
       bgEnd,
@@ -131,6 +132,9 @@ export function buildThemeFromConfig(raw: RawThemeConfig): AppTheme {
       nightBg: withAlpha(raw.secondary, dark ? 0.22 : 0.11),
       glassSurface: withAlpha(raw.surface, dark ? 0.14 : 0.22),
       glassBorder: withAlpha(raw.surface, dark ? 0.2 : 0.34),
+      glassCardBorder: dark
+        ? withAlpha(raw.surface, 0.24)
+        : withAlpha(raw.textPrimary, 0.09),
       pastels: {
         sky: makePastel(skyAccent),
         lavender: makePastel(lavenderAccent),
