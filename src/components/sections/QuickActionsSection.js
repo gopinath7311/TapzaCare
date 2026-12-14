@@ -100,9 +100,11 @@ export function QuickActionsSection({section, onActionPress}) {
       <View style={[styles.headerRow, {marginBottom: theme.spacing.sm}]}>
         {section.title ? (
           <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.85}
             style={[
               styles.sectionTitle,
-              theme.typography.subtitle,
               {color: theme.colors.textPrimary, flex: 1},
             ]}>
             {section.title}
@@ -164,17 +166,19 @@ export function QuickActionsSection({section, onActionPress}) {
                   <AppIcon
                     name={item.icon || 'calendar'}
                     color={pastel.iconColor}
-                    size={18}
+                    size={17}
                   />
                 </View>
 
                 <Text
                   numberOfLines={2}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.76}
                   style={[
                     styles.tileLabel,
                     {
                       color: theme.colors.textPrimary,
-                      marginTop: theme.spacing.xs,
+                      marginTop: 6,
                     },
                   ]}>
                   {item.label}
@@ -216,6 +220,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   sectionTitle: {
+    fontSize: 17,
+    lineHeight: 22,
     fontWeight: '800',
     letterSpacing: -0.2,
   },
@@ -235,19 +241,19 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   tile: {
-    minHeight: 124,
+    minHeight: 120,
     justifyContent: 'space-between',
   },
   iconBadge: {
-    width: 34,
-    height: 34,
-    borderRadius: 11,
+    width: 32,
+    height: 32,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   tileLabel: {
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 11,
+    lineHeight: 14,
     fontWeight: '700',
   },
   bottomCornerRow: {

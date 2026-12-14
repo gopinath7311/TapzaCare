@@ -39,11 +39,7 @@ function TokenSlipVisual({tokenCode, theme}) {
           {backgroundColor: theme.colors.skeletonBase},
         ]}
       />
-      <Text
-        style={[
-          styles.tokenCode,
-          {color: theme.colors.primary},
-        ]}>
+      <Text style={[styles.tokenCode, {color: theme.colors.primary}]}>
         {tokenCode ?? '#A127'}
       </Text>
       <View
@@ -57,10 +53,18 @@ function TokenSlipVisual({tokenCode, theme}) {
           styles.tokenCheckBadge,
           {backgroundColor: theme.colors.primary},
         ]}>
-        <AppIcon name="check" color={theme.colors.onPrimary} size={11} />
+        <AppIcon name="check" color={theme.colors.onPrimary} size={10} />
       </View>
     </View>
   );
+}
+
+function chunkRows(items, columns = 2) {
+  const rows = [];
+  for (let i = 0; i < items.length; i += columns) {
+    rows.push(items.slice(i, i + columns));
+  }
+  return rows;
 }
 
 export function ServiceGridSection({
@@ -89,6 +93,242 @@ export function ServiceGridSection({
     ? allItems.filter(i => i.category === selectedFilter)
     : allItems;
   const displayItems = filteredItems.length > 0 ? filteredItems : allItems;
+  const rows = chunkRows(displayItems, 2);
+
+  const renderCard = (service, indexInGrid) => {
+    const matchedDoctor =
+      doctors.find(d => d.id === service.doctorId) ?? doctors[0];
+
+    if (service.variant === 'featured') {
+      const toneKey =
+        service.pastelTone ?? (indexInGrid % 2 === 0 ? 'mint' : 'lavender');
+      const pastel =
+        theme.colors.pastels[toneKey] ?? theme.colors.pastels.mint;
+      const imgSrc = resolveImageSource(service.imageKey, service.imageUrl);
+
+      return (
+        <Pressable
+          key={service.id}
+          accessibilityRole="button"
+          onPress={() => {
+            if (matchedDoctor) {
+              onBookService(matchedDoctor, service.name);
+            }
+          }}
+          style={({pressed}) => [
+            styles.featuredCardShell,
+            {
+              borderColor: theme.colors.border,
+              borderRadius: theme.radii.md,
+              opacity: pressed ? 0.9 : 1,
+            },
+          ]}>
+          <GradientBox
+            colors={[pastel.bgStart, pastel.bgEnd]}
+            style={[styles.featuredInner, {padding: theme.spacing.sm}]}>
+            {/* Top row: icon badge + title */}
+            <View style={styles.featuredTop}>
+              <View
+                style={[
+                  styles.featuredIconDot,
+                  {backgroundColor: pastel.iconBg},
+                ]}>
+                <AppIcon
+                  name={service.icon || getCategoryIcon(service.category)}
+                  color={pastel.iconColor}
+                  size={15}
+                />
+              </View>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.85}
+                style={[
+                  styles.featuredTitle,
+                  {color: theme.colors.textPrimary, marginTop: 6},
+                ]}>
+                {service.name}
+              </Text>
+              {service.subtitle ? (
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.featuredSub,
+                    {color: theme.colors.textSecondary},
+                  ]}>
+                  {service.subtitle}
+                </Text>
+              ) : null}
+            </View>
+
+            {/* Bottom row: CTA pill on left + visual on right */}
+            <View style={styles.featuredBottomRow}>
+              <View
+                style={[
+                  styles.featuredCtaPill,
+                  {
+                    backgroundColor: pastel.ctaBg,
+                    borderRadius: theme.radii.pill,
+                  },
+                ]}>
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.featuredCtaText,
+                    {color: pastel.ctaText},
+                  ]}>
+                  {service.ctaLabel ?? t.bookAppointment}
+                </Text>
+                <AppIcon
+                  name="chevron-right"
+                  color={pastel.ctaText}
+                  size={12}
+                />
+              </View>
+
+              <View style={styles.featuredRight} pointerEvents="none">
+                {imgSrc ? (
+                  <Image
+                    source={imgSrc}
+                    style={styles.featuredVisualImage}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <TokenSlipVisual
+                    tokenCode={service.tokenCode}
+                    theme={theme}
+                  />
+                )}
+              </View>
+            </View>
+          </GradientBox>
+        </Pressable>
+      );
+    }
+
+    return (
+      <Pressable
+        key={service.id}
+        accessibilityRole="button"
+        onPress={() => {
+          if (matchedDoctor) {
+            onBookService(matchedDoctor, service.name);
+          }
+        }}
+        style={({pressed}) => [
+          styles.card,
+          {
+            backgroundColor: theme.colors.surface,
+            borderColor: theme.colors.border,
+            borderRadius: theme.radii.md,
+            padding: theme.spacing.sm,
+            opacity: pressed ? 0.88 : 1,
+          },
+        ]}>
+        <View style={styles.topRow}>
+          <View
+            style={[
+              styles.artBox,
+              {
+                backgroundColor: theme.colors.primarySoft,
+                borderRadius: theme.radii.sm,
+              },
+            ]}>
+            <AppIcon
+              name={service.icon || getCategoryIcon(service.category)}
+              color={theme.colors.primary}
+              size={20}
+            />
+          </View>
+          {service.badge ? (
+            <View
+              style={[
+                styles.badge,
+                {
+                  backgroundColor: theme.colors.accentSoft,
+                  borderRadius: theme.radii.xs,
+                  paddingHorizontal: 6,
+                  paddingVertical: 3,
+                },
+              ]}>
+              <Text
+                numberOfLines={1}
+                style={[styles.badgeText, {color: theme.colors.accent}]}>
+                {service.badge}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+
+        <Text
+          numberOfLines={2}
+          style={[
+            styles.name,
+            theme.typography.bodySmall,
+            {color: theme.colors.textPrimary, marginTop: theme.spacing.xs},
+          ]}>
+          {service.name}
+        </Text>
+
+        {service.durationLabel ? (
+          <Text
+            numberOfLines={1}
+            style={[
+              theme.typography.caption,
+              {color: theme.colors.textSecondary, marginTop: 2},
+            ]}>
+            {service.durationLabel}
+          </Text>
+        ) : null}
+
+        <View style={[styles.bottomRow, {marginTop: theme.spacing.sm}]}>
+          {typeof service.priceInr === 'number' ? (
+            <View style={styles.priceGroup}>
+              <Text
+                style={[
+                  styles.price,
+                  theme.typography.bodySmall,
+                  {color: theme.colors.textPrimary},
+                ]}>
+                ₹{service.priceInr}
+              </Text>
+              {service.originalPriceInr ? (
+                <Text
+                  style={[
+                    styles.mrp,
+                    {color: theme.colors.textSecondary, fontSize: 11},
+                  ]}>
+                  ₹{service.originalPriceInr}
+                </Text>
+              ) : null}
+            </View>
+          ) : (
+            <View />
+          )}
+
+          <View
+            style={[
+              styles.addPill,
+              {
+                backgroundColor: theme.colors.primary,
+                borderRadius: theme.radii.sm,
+                minHeight: 34,
+                paddingHorizontal: 10,
+              },
+            ]}>
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.addPillText,
+                {color: theme.colors.onPrimary},
+              ]}>
+              {t.bookAppointment}
+            </Text>
+          </View>
+        </View>
+      </Pressable>
+    );
+  };
 
   return (
     <SectionBackground
@@ -115,10 +355,11 @@ export function ServiceGridSection({
           {section.title ? (
             <Text
               numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
               style={[
                 styles.sectionTitle,
-                theme.typography.subtitle,
-                {color: theme.colors.textPrimary, flexShrink: 1},
+                {color: theme.colors.textPrimary, flex: 1},
               ]}>
               {section.title}
             </Text>
@@ -153,7 +394,10 @@ export function ServiceGridSection({
             accessibilityRole="button"
             onPress={() => {
               if (doctors[0]) {
-                onBookService(doctors[0], displayItems[0]?.name ?? t.bookAppointment);
+                onBookService(
+                  doctors[0],
+                  displayItems[0]?.name ?? t.bookAppointment,
+                );
               }
             }}
             style={[styles.seeAllBtn, {minHeight: 36}]}>
@@ -164,242 +408,26 @@ export function ServiceGridSection({
               ]}>
               {section.ctaLabel ?? 'See All'}
             </Text>
-            <AppIcon name="arrow-right" color={theme.colors.primary} size={14} />
+            <AppIcon
+              name="arrow-right"
+              color={theme.colors.primary}
+              size={14}
+            />
           </Pressable>
         )}
       </View>
 
-      <View style={[styles.grid, {gap: theme.spacing.sm}]}>
-        {displayItems.map((service, idx) => {
-          const matchedDoctor =
-            doctors.find(d => d.id === service.doctorId) ?? doctors[0];
-
-          if (service.variant === 'featured') {
-            const toneKey = service.pastelTone ?? (idx % 2 === 0 ? 'mint' : 'lavender');
-            const pastel =
-              theme.colors.pastels[toneKey] ?? theme.colors.pastels.mint;
-            const imgSrc = resolveImageSource(service.imageKey, service.imageUrl);
-
-            return (
-              <Pressable
-                key={service.id}
-                accessibilityRole="button"
-                onPress={() => {
-                  if (matchedDoctor) {
-                    onBookService(matchedDoctor, service.name);
-                  }
-                }}
-                style={({pressed}) => [
-                  styles.featuredCardShell,
-                  {
-                    borderColor: theme.colors.border,
-                    borderRadius: theme.radii.md,
-                    opacity: pressed ? 0.9 : 1,
-                  },
-                ]}>
-                <GradientBox
-                  colors={[pastel.bgStart, pastel.bgEnd]}
-                  style={[styles.featuredInner, {padding: theme.spacing.sm}]}>
-                  <View style={styles.featuredLeft}>
-                    <View
-                      style={[
-                        styles.featuredIconDot,
-                        {backgroundColor: pastel.iconBg},
-                      ]}>
-                      <AppIcon
-                        name={service.icon || getCategoryIcon(service.category)}
-                        color={pastel.iconColor}
-                        size={15}
-                      />
-                    </View>
-                    <Text
-                      numberOfLines={1}
-                      style={[
-                        styles.featuredTitle,
-                        theme.typography.bodySmall,
-                        {color: theme.colors.textPrimary, marginTop: 6},
-                      ]}>
-                      {service.name}
-                    </Text>
-                    {service.subtitle ? (
-                      <Text
-                        numberOfLines={1}
-                        style={[
-                          styles.featuredSub,
-                          {color: theme.colors.textSecondary},
-                        ]}>
-                        {service.subtitle}
-                      </Text>
-                    ) : null}
-
-                    <View
-                      style={[
-                        styles.featuredCtaPill,
-                        {
-                          backgroundColor: pastel.ctaBg,
-                          borderRadius: theme.radii.pill,
-                          paddingHorizontal: theme.spacing.sm,
-                          marginTop: theme.spacing.sm,
-                        },
-                      ]}>
-                      <Text
-                        numberOfLines={1}
-                        style={[
-                          styles.featuredCtaText,
-                          {color: pastel.ctaText},
-                        ]}>
-                        {service.ctaLabel ?? t.bookAppointment}
-                      </Text>
-                      <AppIcon
-                        name="chevron-right"
-                        color={pastel.ctaText}
-                        size={13}
-                      />
-                    </View>
-                  </View>
-
-                  <View style={styles.featuredRight} pointerEvents="none">
-                    {imgSrc ? (
-                      <Image
-                        source={imgSrc}
-                        style={styles.featuredVisualImage}
-                        resizeMode="cover"
-                      />
-                    ) : (
-                      <TokenSlipVisual
-                        tokenCode={service.tokenCode}
-                        theme={theme}
-                      />
-                    )}
-                  </View>
-                </GradientBox>
-              </Pressable>
-            );
-          }
-
-          return (
-            <Pressable
-              key={service.id}
-              accessibilityRole="button"
-              onPress={() => {
-                if (matchedDoctor) {
-                  onBookService(matchedDoctor, service.name);
-                }
-              }}
-              style={({pressed}) => [
-                styles.card,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderColor: theme.colors.border,
-                  borderRadius: theme.radii.md,
-                  padding: theme.spacing.sm,
-                  opacity: pressed ? 0.88 : 1,
-                },
-              ]}>
-              <View style={styles.topRow}>
-                <View
-                  style={[
-                    styles.artBox,
-                    {
-                      backgroundColor: theme.colors.primarySoft,
-                      borderRadius: theme.radii.sm,
-                    },
-                  ]}>
-                  <AppIcon
-                    name={service.icon || getCategoryIcon(service.category)}
-                    color={theme.colors.primary}
-                    size={22}
-                  />
-                </View>
-                {service.badge ? (
-                  <View
-                    style={[
-                      styles.badge,
-                      {
-                        backgroundColor: theme.colors.accentSoft,
-                        borderRadius: theme.radii.xs,
-                        paddingHorizontal: theme.spacing.xs,
-                        paddingVertical: 3,
-                      },
-                    ]}>
-                    <Text
-                      numberOfLines={1}
-                      style={[styles.badgeText, {color: theme.colors.accent}]}>
-                      {service.badge}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-
-              <Text
-                numberOfLines={2}
-                style={[
-                  styles.name,
-                  theme.typography.bodySmall,
-                  {color: theme.colors.textPrimary, marginTop: theme.spacing.xs},
-                ]}>
-                {service.name}
-              </Text>
-
-              {service.durationLabel ? (
-                <Text
-                  numberOfLines={1}
-                  style={[
-                    theme.typography.caption,
-                    {color: theme.colors.textSecondary, marginTop: 2},
-                  ]}>
-                  {service.durationLabel}
-                </Text>
-              ) : null}
-
-              <View style={[styles.bottomRow, {marginTop: theme.spacing.sm}]}>
-                {typeof service.priceInr === 'number' ? (
-                  <View style={styles.priceGroup}>
-                    <Text
-                      style={[
-                        styles.price,
-                        theme.typography.body,
-                        {color: theme.colors.textPrimary},
-                      ]}>
-                      ₹{service.priceInr}
-                    </Text>
-                    {service.originalPriceInr ? (
-                      <Text
-                        style={[
-                          styles.mrp,
-                          theme.typography.caption,
-                          {color: theme.colors.textSecondary},
-                        ]}>
-                        ₹{service.originalPriceInr}
-                      </Text>
-                    ) : null}
-                  </View>
-                ) : (
-                  <View />
-                )}
-
-                <View
-                  style={[
-                    styles.addPill,
-                    {
-                      backgroundColor: theme.colors.primary,
-                      borderRadius: theme.radii.sm,
-                      minHeight: 36,
-                      paddingHorizontal: theme.spacing.sm,
-                    },
-                  ]}>
-                  <Text
-                    style={[
-                      theme.typography.caption,
-                      {color: theme.colors.onPrimary, fontWeight: '700'},
-                    ]}>
-                    {t.bookAppointment}
-                  </Text>
-                </View>
-              </View>
-            </Pressable>
-          );
-        })}
+      <View style={[styles.rowsList, {gap: theme.spacing.sm}]}>
+        {rows.map((rowItems, rowIndex) => (
+          <View
+            key={`row_${rowIndex}`}
+            style={[styles.gridRow, {gap: theme.spacing.xs}]}>
+            {rowItems.map((service, colIndex) =>
+              renderCard(service, rowIndex * 2 + colIndex),
+            )}
+            {rowItems.length === 1 ? <View style={styles.emptyCol} /> : null}
+          </View>
+        ))}
       </View>
     </SectionBackground>
   );
@@ -426,6 +454,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   sectionTitle: {
+    fontSize: 17,
+    lineHeight: 22,
     fontWeight: '800',
     letterSpacing: -0.2,
   },
@@ -439,25 +469,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  grid: {
+  rowsList: {
+    width: '100%',
+  },
+  gridRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    alignItems: 'stretch',
+  },
+  emptyCol: {
+    flex: 1,
   },
   featuredCardShell: {
-    width: '48.2%',
+    flex: 1,
     borderWidth: 1,
     overflow: 'hidden',
   },
   featuredInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flex: 1,
     justifyContent: 'space-between',
-    minHeight: 112,
+    minHeight: 132,
   },
-  featuredLeft: {
-    flex: 1.25,
-    paddingRight: 4,
+  featuredTop: {
+    width: '100%',
   },
   featuredIconDot: {
     width: 26,
@@ -467,17 +500,27 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   featuredTitle: {
+    fontSize: 14,
+    lineHeight: 18,
     fontWeight: '800',
   },
   featuredSub: {
     fontSize: 11,
-    marginTop: 2,
+    lineHeight: 15,
+    marginTop: 1,
+  },
+  featuredBottomRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    marginTop: 8,
+    gap: 4,
   },
   featuredCtaPill: {
-    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 28,
+    minHeight: 30,
+    paddingHorizontal: 9,
     paddingVertical: 4,
     gap: 2,
   },
@@ -486,52 +529,51 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   featuredRight: {
-    flex: 0.78,
     alignItems: 'flex-end',
-    justifyContent: 'center',
+    justifyContent: 'flex-end',
   },
   featuredVisualImage: {
-    width: 58,
-    height: 82,
-    borderRadius: 10,
+    width: 44,
+    height: 54,
+    borderRadius: 8,
   },
   tokenSlip: {
-    width: 56,
-    height: 76,
+    width: 42,
+    height: 52,
     borderWidth: 1,
-    padding: 6,
+    padding: 4,
     justifyContent: 'center',
     alignItems: 'center',
     position: 'relative',
   },
   tokenHeaderLine: {
-    width: 28,
-    height: 4,
+    width: 22,
+    height: 3,
     borderRadius: 2,
-    marginBottom: 8,
+    marginBottom: 5,
   },
   tokenCode: {
-    fontSize: 12,
+    fontSize: 10,
     fontWeight: '900',
   },
   tokenSubLine: {
-    width: 34,
-    height: 4,
+    width: 26,
+    height: 3,
     borderRadius: 2,
-    marginTop: 8,
+    marginTop: 5,
   },
   tokenCheckBadge: {
     position: 'absolute',
     right: -4,
     bottom: -4,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   card: {
-    width: '48.2%',
+    flex: 1,
     borderWidth: 1,
     justifyContent: 'space-between',
   },
@@ -542,8 +584,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   artBox: {
-    width: 42,
-    height: 42,
+    width: 38,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -551,7 +593,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   badgeText: {
-    fontSize: 10,
+    fontSize: 9,
     fontWeight: '800',
     letterSpacing: 0.3,
   },
@@ -567,7 +609,8 @@ const styles = StyleSheet.create({
   priceGroup: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    gap: 4,
+    gap: 3,
+    flexShrink: 1,
   },
   price: {
     fontWeight: '800',
@@ -578,5 +621,9 @@ const styles = StyleSheet.create({
   addPill: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  addPillText: {
+    fontSize: 11,
+    fontWeight: '700',
   },
 });

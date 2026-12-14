@@ -104,8 +104,8 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
     return {
       opacity: interpolate(
         scrollY.value,
-        [20, 120],
-        [0, 0.96],
+        [20, 110],
+        [0, 1],
         Extrapolation.CLAMP,
       ),
     };
