@@ -1,6 +1,10 @@
 import React, {useMemo} from 'react';
-import {StatusBar} from 'react-native';
-import {NavigationContainer, useNavigation} from '@react-navigation/native';
+import {StatusBar, StyleSheet, View} from 'react-native';
+import {
+  createNavigationContainerRef,
+  NavigationContainer,
+  useNavigation,
+} from '@react-navigation/native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {useTheme} from '../theme/ThemeContext';
@@ -18,6 +22,7 @@ import {BookingBottomSheet} from '../components/booking/BookingBottomSheet';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
+const navigationRef = createNavigationContainerRef();
 
 const LINKING_CONFIG = {
   prefixes: ['tapzacare://'],
@@ -100,7 +105,6 @@ function ConfigDrivenTabs() {
   const theme = useTheme();
   const {language, t} = useI18n();
   const {config} = useAppState();
-  const stackNav = useNavigation();
 
   const tabsKey = useMemo(
     () => config.tabs.map(tab => `${tab.id}:${tab.screen}`).join('|'),
@@ -126,46 +130,38 @@ function ConfigDrivenTabs() {
   };
 
   return (
-    <>
-      <Tab.Navigator
-        key={tabsKey}
-        screenOptions={{
-          headerShown: false,
-          tabBarActiveTintColor: theme.colors.primary,
-          tabBarInactiveTintColor: theme.colors.textSecondary,
-          tabBarStyle: {
-            backgroundColor: theme.colors.surface,
-            borderTopColor: theme.colors.border,
-            minHeight: 62,
-            paddingBottom: 8,
-            paddingTop: 6,
-          },
-          tabBarLabelStyle: {
-            fontSize: 12,
-            fontWeight: '700',
-          },
-        }}>
-        {config.tabs.map(tabCfg => (
-          <Tab.Screen
-            key={tabCfg.id}
-            name={tabCfg.screen}
-            component={getTabComponent(tabCfg.screen)}
-            options={{
-              tabBarLabel: resolveTabLabel(tabCfg.screen, tabCfg.label),
-              tabBarIcon: ({color}) => (
-                <AppIcon name={tabCfg.icon} color={color} size={22} />
-              ),
-            }}
-          />
-        ))}
-      </Tab.Navigator>
-
-      <BookingBottomSheet
-        onNavigateToBookings={() =>
-          stackNav.navigate('MainTabs', {screen: 'bookings'})
-        }
-      />
-    </>
+    <Tab.Navigator
+      key={tabsKey}
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: theme.colors.primary,
+        tabBarInactiveTintColor: theme.colors.textSecondary,
+        tabBarStyle: {
+          backgroundColor: theme.colors.surface,
+          borderTopColor: theme.colors.border,
+          minHeight: 62,
+          paddingBottom: 8,
+          paddingTop: 6,
+        },
+        tabBarLabelStyle: {
+          fontSize: 12,
+          fontWeight: '700',
+        },
+      }}>
+      {config.tabs.map(tabCfg => (
+        <Tab.Screen
+          key={tabCfg.id}
+          name={tabCfg.screen}
+          component={getTabComponent(tabCfg.screen)}
+          options={{
+            tabBarLabel: resolveTabLabel(tabCfg.screen, tabCfg.label),
+            tabBarIcon: ({color}) => (
+              <AppIcon name={tabCfg.icon} color={color} size={22} />
+            ),
+          }}
+        />
+      ))}
+    </Tab.Navigator>
   );
 }
 
@@ -194,13 +190,19 @@ function AdminConfigRoute({navigation}) {
 export function AppNavigator() {
   const theme = useTheme();
 
+  const handleNavigateToBookings = () => {
+    if (navigationRef.isReady()) {
+      navigationRef.navigate('MainTabs', {screen: 'bookings'});
+    }
+  };
+
   return (
-    <>
+    <View style={styles.root}>
       <StatusBar
         barStyle={theme.isDark ? 'light-content' : 'dark-content'}
         backgroundColor={theme.colors.primary}
       />
-      <NavigationContainer linking={LINKING_CONFIG}>
+      <NavigationContainer ref={navigationRef} linking={LINKING_CONFIG}>
         <Stack.Navigator screenOptions={{headerShown: false}}>
           <Stack.Screen name="MainTabs" component={ConfigDrivenTabs} />
           <Stack.Screen name="DoctorDetail" component={DoctorDetailRoute} />
@@ -211,7 +213,14 @@ export function AppNavigator() {
           <Stack.Screen name="AdminConfig" component={AdminConfigRoute} />
         </Stack.Navigator>
       </NavigationContainer>
-    </>
+      <BookingBottomSheet onNavigateToBookings={handleNavigateToBookings} />
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});
 

@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {
+  BackHandler,
   Dimensions,
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -30,11 +30,27 @@ import {AppIcon} from '../icons/AppIcon';
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const SHEET_HEIGHT = Math.min(SCREEN_HEIGHT * 0.88, 680);
 
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
 function formatDateChip(isoDate, index, todayLabel, tomorrowLabel) {
   const [y, m, d] = isoDate.split('-').map(Number);
   const dt = new Date(y, (m ?? 1) - 1, d ?? 1);
-  const weekday = dt.toLocaleDateString('en-IN', {weekday: 'short'});
-  const dayNum = dt.toLocaleDateString('en-IN', {day: '2-digit', month: 'short'});
+  const weekday = WEEKDAYS[dt.getDay()] ?? '';
+  const dayNum = `${String(dt.getDate()).padStart(2, '0')} ${MONTHS[dt.getMonth()] ?? ''}`;
   if (index === 0) {
     return {top: todayLabel, bottom: dayNum};
   }
@@ -104,7 +120,13 @@ export function BookingBottomSheet({onNavigateToBookings}) {
     translateY.value = SHEET_HEIGHT;
     translateY.value = withSpring(0, {damping: 20, stiffness: 190});
     loadSlotsForDate(bookingTarget.doctor.id, firstDate);
-  }, [bookingTarget, dates, loadSlotsForDate, translateY]);
+
+    const backSub = BackHandler.addEventListener('hardwareBackPress', () => {
+      animateClose();
+      return true;
+    });
+    return () => backSub.remove();
+  }, [animateClose, bookingTarget, dates, loadSlotsForDate, translateY]);
 
   const panGesture = Gesture.Pan()
     .onStart(() => {
@@ -188,31 +210,25 @@ export function BookingBottomSheet({onNavigateToBookings}) {
   const finishedBooking = confirmedBooking ?? queuedBooking;
 
   return (
-    <Modal
-      visible={Boolean(bookingTarget)}
-      transparent
-      animationType="none"
-      statusBarTranslucent
-      onRequestClose={animateClose}>
-      <View style={styles.modalRoot}>
-        <Pressable
-          accessibilityLabel="Close booking sheet"
-          onPress={animateClose}
-          style={[styles.backdrop, {backgroundColor: theme.colors.overlay}]}
-        />
+    <View style={styles.modalRoot} pointerEvents="box-none">
+      <Pressable
+        accessibilityLabel="Close booking sheet"
+        onPress={animateClose}
+        style={[styles.backdrop, {backgroundColor: theme.colors.overlay}]}
+      />
 
-        <Animated.View
-          style={[
-            styles.sheet,
-            {
-              height: SHEET_HEIGHT,
-              backgroundColor: theme.colors.surface,
-              borderTopLeftRadius: theme.radii.xl,
-              borderTopRightRadius: theme.radii.xl,
-              paddingBottom: Math.max(insets.bottom, theme.spacing.md),
-            },
-            sheetAnimatedStyle,
-          ]}>
+      <Animated.View
+        style={[
+          styles.sheet,
+          {
+            height: SHEET_HEIGHT,
+            backgroundColor: theme.colors.surface,
+            borderTopLeftRadius: theme.radii.xl,
+            borderTopRightRadius: theme.radii.xl,
+            paddingBottom: Math.max(insets.bottom, theme.spacing.md),
+          },
+          sheetAnimatedStyle,
+        ]}>
           <GestureDetector gesture={panGesture}>
             <View style={[styles.handleArea, {paddingVertical: theme.spacing.sm}]}>
               <View
@@ -727,15 +743,16 @@ export function BookingBottomSheet({onNavigateToBookings}) {
             </ScrollView>
           )}
         </Animated.View>
-      </View>
-    </Modal>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   modalRoot: {
-    flex: 1,
+    ...StyleSheet.absoluteFillObject,
     justifyContent: 'flex-end',
+    zIndex: 999,
+    elevation: 24,
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
