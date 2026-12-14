@@ -10,7 +10,11 @@ import {
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useTheme} from '../theme/ThemeContext';
 import {useAppState} from '../state/AppStateContext';
-import {FESTIVAL_DIWALI_CONFIG, NORMAL_DAY_CONFIG} from '../mock/configs';
+import {
+  FESTIVAL_DIWALI_CONFIG,
+  FESTIVAL_PONGAL_CONFIG,
+  NORMAL_DAY_CONFIG,
+} from '../mock/configs';
 import {AppIcon} from '../components/icons/AppIcon';
 
 export function AdminConfigScreen({onGoBack}) {
@@ -64,7 +68,7 @@ export function AdminConfigScreen({onGoBack}) {
     } catch {
       setFeedback({
         tone: 'error',
-        text: 'Current JSON is invalid; reset to Normal or Diwali first.',
+        text: 'Current JSON is invalid; reset to Normal, Diwali, or Pongal first.',
       });
     }
   };
@@ -163,6 +167,31 @@ export function AdminConfigScreen({onGoBack}) {
                 {color: theme.colors.textPrimary, fontWeight: '700'},
               ]}>
               Load Diwali
+            </Text>
+          </Pressable>
+
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setJsonText(JSON.stringify(FESTIVAL_PONGAL_CONFIG, null, 2));
+              setFeedback(null);
+            }}
+            style={[
+              styles.smallBtn,
+              {
+                backgroundColor: theme.colors.surface,
+                borderColor: theme.colors.border,
+                borderRadius: theme.radii.sm,
+                minHeight: theme.accessibility.minTouchTarget,
+                paddingHorizontal: theme.spacing.sm,
+              },
+            ]}>
+            <Text
+              style={[
+                theme.typography.caption,
+                {color: theme.colors.textPrimary, fontWeight: '700'},
+              ]}>
+              Load Pongal
             </Text>
           </Pressable>
 

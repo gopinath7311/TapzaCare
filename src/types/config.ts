@@ -57,6 +57,7 @@ export interface HeroBannerItem {
   imageUrl?: string;
   imageKey?: string;
   badgeText?: string;
+  locationText?: string;
   targetScreen?: TabScreenKey;
   slideDotsCount?: number;
 }
@@ -110,11 +111,12 @@ export interface OfferStripItem {
   code?: string;
   ctaLabel?: string;
   targetScreen?: TabScreenKey;
-  variant?: 'promo_card' | 'strip';
+  variant?: 'promo_card' | 'strip' | 'compact_banner';
   headlinePrefix?: string;
   headlineAccent?: string;
   subtitle?: string;
   imageKey?: string;
+  imagePosition?: 'left' | 'right';
 }
 
 export interface SectionConfig {
@@ -125,6 +127,7 @@ export interface SectionConfig {
   subtitle?: string;
   ctaLabel?: string;
   titleIcon?: string;
+  columns?: 2 | 3;
   items: unknown[];
 }
 
@@ -136,7 +139,7 @@ export interface LayoutConfig {
   sections: SectionConfig[];
 }
 
-export type ConfigPresetKey = 'normal' | 'festival' | 'dark';
+export type ConfigPresetKey = 'normal' | 'diwali' | 'pongal' | 'dark';
 
 const VALID_SCREENS: ReadonlySet<string> = new Set([
   'home',
@@ -299,6 +302,10 @@ export function validateLayoutConfig(input: unknown): LayoutConfig {
       titleIcon:
         typeof rawSection.titleIcon === 'string'
           ? rawSection.titleIcon
+          : undefined,
+      columns:
+        rawSection.columns === 2 || rawSection.columns === 3
+          ? rawSection.columns
           : undefined,
       items: rawSection.items,
     };

@@ -1,13 +1,52 @@
 import React, {useId, useState} from 'react';
 import {Image, StyleSheet, View} from 'react-native';
+import Animated, {
+  Extrapolation,
+  interpolate,
+  useAnimatedStyle,
+} from 'react-native-reanimated';
 import Svg, {Defs, LinearGradient, Rect, Stop} from 'react-native-svg';
 import {useTheme} from '../../theme/ThemeContext';
+import {resolveImageSource} from '../../assets/images';
 
-export function SectionBackground({background, style, children}) {
+export function SectionBackground({
+  background,
+  style,
+  scrollY = undefined,
+  parallax = false,
+  children,
+}) {
   const theme = useTheme();
   const gradientId = useId().replace(/:/g, '_');
+  const scrimId = `${gradientId}_scrim`;
   const [imageFailed, setImageFailed] = useState(false);
   const {kind, value: bgValue} = background;
+
+  const bgParallaxStyle = useAnimatedStyle(() => {
+    if (!parallax || !scrollY) {
+      return {};
+    }
+    return {
+      transform: [
+        {
+          translateY: interpolate(
+            scrollY.value,
+            [-100, 0, 260],
+            [-24, 0, 46],
+            Extrapolation.CLAMP,
+          ),
+        },
+        {
+          scale: interpolate(
+            scrollY.value,
+            [-100, 0, 260],
+            [1.14, 1.06, 1.0],
+            Extrapolation.CLAMP,
+          ),
+        },
+      ],
+    };
+  });
 
   if (kind === 'color') {
     return (
@@ -55,6 +94,8 @@ export function SectionBackground({background, style, children}) {
     );
   }
 
+  const imageSource = resolveImageSource(bgValue, bgValue);
+
   return (
     <View
       style={[
@@ -72,20 +113,43 @@ export function SectionBackground({background, style, children}) {
           </Defs>
           <Rect width="100%" height="100%" fill={`url(#${gradientId})`} />
         </Svg>
-        {!imageFailed && bgValue ? (
-          <Image
-            source={{uri: bgValue}}
-            style={StyleSheet.absoluteFill}
-            resizeMode="cover"
-            onError={() => setImageFailed(true)}
-          />
+        {!imageFailed && imageSource ? (
+          <Animated.View style={[StyleSheet.absoluteFill, bgParallaxStyle]}>
+            <Image
+              source={imageSource}
+              style={StyleSheet.absoluteFill}
+              resizeMode="cover"
+              onError={() => setImageFailed(true)}
+            />
+          </Animated.View>
         ) : null}
-        <View
-          style={[
-            StyleSheet.absoluteFill,
-            {backgroundColor: theme.colors.scrim},
-          ]}
-        />
+        {/* Directional scrim keeps left text crisp while letting right artwork glow */}
+        <Svg
+          style={StyleSheet.absoluteFill}
+          width="100%"
+          height="100%"
+          preserveAspectRatio="none">
+          <Defs>
+            <LinearGradient id={scrimId} x1="0%" y1="0%" x2="100%" y2="0%">
+              <Stop
+                offset="0%"
+                stopColor={theme.colors.secondary}
+                stopOpacity={theme.isDark ? 0.68 : 0.48}
+              />
+              <Stop
+                offset="58%"
+                stopColor={theme.colors.secondary}
+                stopOpacity={theme.isDark ? 0.36 : 0.16}
+              />
+              <Stop
+                offset="100%"
+                stopColor={theme.colors.secondary}
+                stopOpacity={theme.isDark ? 0.2 : 0.04}
+              />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill={`url(#${scrimId})`} />
+        </Svg>
       </View>
       {children}
     </View>
@@ -97,4 +161,3 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
 });
-

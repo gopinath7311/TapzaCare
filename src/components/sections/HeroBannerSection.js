@@ -73,14 +73,18 @@ export function HeroBannerSection({
   }
 
   const textForeground = theme.colors.onPrimary;
-  const textSubtle = withAlpha(textForeground, 0.88);
+  const textSubtle = withAlpha(textForeground, 0.9);
   const pillBg = withAlpha(textForeground, 0.18);
-  const doctorSource = resolveImageSource(rawItem.imageKey, rawItem.imageUrl);
+  const sideImageSource = resolveImageSource(rawItem.imageKey, rawItem.imageUrl);
+  const isCutout = rawItem.imageKey === 'hero-doctor-cutout';
+  const hasImageBackground = section.background?.kind === 'image';
   const dotsCount = rawItem.slideDotsCount ?? 4;
 
   return (
     <SectionBackground
       background={section.background}
+      scrollY={scrollY}
+      parallax={hasImageBackground}
       style={[
         styles.wrapper,
         {
@@ -88,45 +92,56 @@ export function HeroBannerSection({
         },
       ]}>
       <Animated.View style={[styles.heroInner, heroParallaxStyle]}>
-        {/* Decorative floating medical symbols */}
-        <Animated.View
-          pointerEvents="none"
-          style={[styles.floatingSymbols, floatingDecorStyle]}>
-          <View
-            style={[
-              styles.floatingHeartBadge,
-              {backgroundColor: withAlpha(textForeground, 0.12)},
-            ]}>
-            <AppIcon
-              name="heart-pulse"
-              color={withAlpha(textForeground, 0.48)}
-              size={34}
-              strokeWidth={1.8}
-            />
-          </View>
-          <Text
-            style={[
-              styles.plusSignTop,
-              {color: withAlpha(textForeground, 0.25)},
-            ]}>
-            +
-          </Text>
-          <Text
-            style={[
-              styles.plusSignMid,
-              {color: withAlpha(textForeground, 0.22)},
-            ]}>
-            +
-          </Text>
-        </Animated.View>
+        {/* Decorative floating medical symbols when not using a full artwork image background */}
+        {!hasImageBackground ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.floatingSymbols, floatingDecorStyle]}>
+            <View
+              style={[
+                styles.floatingHeartBadge,
+                {backgroundColor: withAlpha(textForeground, 0.12)},
+              ]}>
+              <AppIcon
+                name="heart-pulse"
+                color={withAlpha(textForeground, 0.48)}
+                size={34}
+                strokeWidth={1.8}
+              />
+            </View>
+            <Text
+              style={[
+                styles.plusSignTop,
+                {color: withAlpha(textForeground, 0.25)},
+              ]}>
+              +
+            </Text>
+            <Text
+              style={[
+                styles.plusSignMid,
+                {color: withAlpha(textForeground, 0.22)},
+              ]}>
+              +
+            </Text>
+          </Animated.View>
+        ) : null}
 
         <View
           style={[
             styles.columnsRow,
-            {paddingHorizontal: theme.spacing.md},
+            {
+              paddingHorizontal: theme.spacing.md,
+              minHeight: hasImageBackground && !sideImageSource ? 228 : undefined,
+            },
           ]}>
-          {/* Left copy + CTA */}
-          <View style={styles.leftColumn}>
+          {/* Left copy + location chip + CTA */}
+          <View
+            style={[
+              styles.leftColumn,
+              !sideImageSource && hasImageBackground
+                ? styles.leftColumnOverArtwork
+                : null,
+            ]}>
             {theme.festival ? (
               <View
                 style={[
@@ -204,63 +219,126 @@ export function HeroBannerSection({
                 style={[
                   styles.subtitle,
                   theme.typography.caption,
-                  {color: textSubtle, marginBottom: theme.spacing.md},
+                  {color: textSubtle, marginBottom: theme.spacing.sm},
                 ]}>
                 {rawItem.subtitle}
               </Text>
             ) : null}
 
-            {rawItem.ctaLabel ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => onNavigateTab?.(rawItem.targetScreen ?? 'bookings')}
-                style={({pressed}) => [
-                  styles.ctaButton,
-                  {
-                    backgroundColor: theme.colors.surface,
-                    borderRadius: theme.radii.pill,
-                    minHeight: theme.accessibility.minTouchTarget,
-                    paddingHorizontal: theme.spacing.md,
-                    opacity: pressed ? 0.9 : 1,
-                  },
-                ]}>
-                <AppIcon
-                  name="calendar"
-                  color={theme.colors.primary}
-                  size={16}
-                />
-                <Text
-                  style={[
-                    styles.ctaText,
-                    theme.typography.bodySmall,
-                    {color: theme.colors.textPrimary, marginLeft: 6},
+            {/* Blinkit/Zepto-style location pill + primary CTA row */}
+            <View style={[styles.actionRow, {gap: theme.spacing.xs}]}>
+              {rawItem.locationText ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => onNavigateTab?.('profile')}
+                  style={({pressed}) => [
+                    styles.locationPill,
+                    {
+                      backgroundColor: theme.colors.surface,
+                      borderRadius: theme.radii.pill,
+                      minHeight: theme.accessibility.minTouchTarget,
+                      paddingHorizontal: theme.spacing.sm,
+                      opacity: pressed ? 0.9 : 1,
+                    },
                   ]}>
-                  {rawItem.ctaLabel}
-                </Text>
-                <AppIcon
-                  name="chevron-right"
-                  color={theme.colors.textSecondary}
-                  size={16}
-                />
-              </Pressable>
-            ) : null}
+                  <AppIcon
+                    name="map-pin"
+                    color={theme.colors.primary}
+                    size={15}
+                  />
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.locationText,
+                      theme.typography.caption,
+                      {color: theme.colors.textPrimary},
+                    ]}>
+                    {rawItem.locationText}
+                  </Text>
+                  <AppIcon
+                    name="chevron-down"
+                    color={theme.colors.textSecondary}
+                    size={14}
+                  />
+                </Pressable>
+              ) : null}
+
+              {rawItem.ctaLabel ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() =>
+                    onNavigateTab?.(rawItem.targetScreen ?? 'bookings')
+                  }
+                  style={({pressed}) => [
+                    styles.ctaButton,
+                    {
+                      backgroundColor: rawItem.locationText
+                        ? withAlpha(theme.colors.surface, 0.2)
+                        : theme.colors.surface,
+                      borderColor: rawItem.locationText
+                        ? withAlpha(textForeground, 0.36)
+                        : 'transparent',
+                      borderWidth: rawItem.locationText ? 1 : 0,
+                      borderRadius: theme.radii.pill,
+                      minHeight: theme.accessibility.minTouchTarget,
+                      paddingHorizontal: theme.spacing.md,
+                      opacity: pressed ? 0.9 : 1,
+                    },
+                  ]}>
+                  {!rawItem.locationText ? (
+                    <AppIcon
+                      name="calendar"
+                      color={theme.colors.primary}
+                      size={16}
+                    />
+                  ) : null}
+                  <Text
+                    style={[
+                      styles.ctaText,
+                      theme.typography.bodySmall,
+                      {
+                        color: rawItem.locationText
+                          ? textForeground
+                          : theme.colors.textPrimary,
+                      },
+                    ]}>
+                    {rawItem.ctaLabel}
+                  </Text>
+                  <AppIcon
+                    name="chevron-right"
+                    color={
+                      rawItem.locationText
+                        ? textForeground
+                        : theme.colors.textSecondary
+                    }
+                    size={16}
+                  />
+                </Pressable>
+              ) : null}
+            </View>
           </View>
 
-          {/* Right doctor illustration */}
-          {doctorSource ? (
+          {/* Right visual (or breathing space for right-aligned hero background art) */}
+          {sideImageSource ? (
             <View style={styles.rightColumn} pointerEvents="none">
               <View
                 style={[
                   styles.doctorGlow,
-                  {backgroundColor: withAlpha(theme.colors.surface, 0.14)},
+                  {
+                    backgroundColor: theme.festival
+                      ? withAlpha(theme.colors.accent, 0.24)
+                      : withAlpha(theme.colors.surface, 0.14),
+                  },
                 ]}
               />
               <Image
-                source={doctorSource}
-                style={styles.doctorImage}
-                resizeMode="cover"
+                source={sideImageSource}
+                style={isCutout ? styles.doctorCutoutImage : styles.doctorImage}
+                resizeMode={isCutout ? 'contain' : 'cover'}
               />
             </View>
+          ) : hasImageBackground ? (
+            <View style={styles.artworkSpacer} pointerEvents="none" />
           ) : null}
         </View>
 
@@ -345,11 +423,17 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
     zIndex: 2,
   },
+  leftColumnOverArtwork: {
+    flex: 1.35,
+  },
   rightColumn: {
     flex: 0.88,
     alignItems: 'flex-end',
     justifyContent: 'flex-end',
     marginLeft: 4,
+  },
+  artworkSpacer: {
+    flex: 0.85,
   },
   doctorGlow: {
     position: 'absolute',
@@ -366,6 +450,11 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 24,
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 16,
+  },
+  doctorCutoutImage: {
+    width: 166,
+    height: 222,
+    marginBottom: -10,
   },
   festivalPill: {
     alignSelf: 'flex-start',
@@ -398,11 +487,24 @@ const styles = StyleSheet.create({
   subtitle: {
     lineHeight: 18,
   },
+  actionRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+  },
+  locationPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  locationText: {
+    fontWeight: '700',
+  },
   ctaButton: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
   },
   ctaText: {
     fontWeight: '700',

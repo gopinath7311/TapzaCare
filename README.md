@@ -48,7 +48,7 @@ src/
   types/          # Strict TypeScript contracts (LayoutConfig, Doctor, Slot, Prescription) + runtime validator
   theme/          # Spacing/radii/typography scale + ThemeContext deriving all UI colors from remote config
   i18n/           # English, Hindi (हिन्दी), and Telugu (తెలుగు) translations persisted in AsyncStorage
-  mock/           # Normal Day, Diwali Festival, and Night Care configs + Hyderabad/Vijayawada doctors & stateful mock server
+  mock/           # Normal Day, Diwali Festival, Pongal Festival, and Night Care configs + Hyderabad/Vijayawada doctors & stateful mock server
   services/       # AsyncStorage cache/persistence + API client with cached-config fallback
   state/          # AppStateContext: config lifecycle, optimistic booking + 409 rollback, offline queue sync, dose tracking
   components/
@@ -61,7 +61,7 @@ src/
 ```
 
 Why this structure:
-- **Separation of config contract (`types/config.ts`) from rendering (`components/sections/`)**: A backend admin can reorder sections, swap themes (`Normal Day` ↔ `Diwali Festival` ↔ `Night Care`), or ship unknown future section types without touching component code.
+- **Separation of config contract (`types/config.ts`) from rendering (`components/sections/`)**: A backend admin can reorder sections, swap themes (`Normal Day` ↔ `Diwali Festival` ↔ `Pongal Festival` ↔ `Night Care`), or ship unknown future section types without touching component code.
 - **Theme derivation (`theme/ThemeContext.tsx`)**: Zero hard-coded hex values inside components. Semantic tokens (`border`, `successSoft`, `warningSoft`, `morningBg`, `onPrimary`, etc.) are computed dynamically from the remote `LayoutConfig.theme`.
 
 ---
@@ -72,7 +72,7 @@ Why this structure:
    - Collapsible sticky header that shrinks as you scroll (`useAnimatedScrollHandler`).
    - Parallax `hero_banner`, `category_chips`, `quick_actions`, `service_grid` (₹ pricing + badges), `doctor_carousel`, and `offer_strip`.
    - Each section owns its own `color`, `gradient` (SVG multi-stop gradient), or `image` background and animates into view as you scroll.
-   - Runtime switcher in header & Profile swaps **Normal Day**, **Diwali Festival**, and **Night Care (Dark)** with zero code changes.
+   - Runtime switcher in header & Profile swaps **Normal Day**, **Diwali Festival**, **Pongal Festival**, and **Night Care (Dark)** with zero code changes.
    - Unknown section types are safely skipped (`null`) and never crash.
 
 2. **Gesture-Driven Booking Flow (`BookingBottomSheet`)**

@@ -38,8 +38,16 @@ export async function saveConfigPreset(preset: ConfigPresetKey): Promise<void> {
 
 export async function loadConfigPreset(): Promise<ConfigPresetKey | null> {
   const value = await AsyncStorage.getItem(KEYS.CONFIG_PRESET);
-  if (value === 'normal' || value === 'festival' || value === 'dark') {
+  if (
+    value === 'normal' ||
+    value === 'diwali' ||
+    value === 'pongal' ||
+    value === 'dark'
+  ) {
     return value;
+  }
+  if (value === 'festival') {
+    return 'pongal';
   }
   return null;
 }

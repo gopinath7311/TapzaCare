@@ -2,21 +2,28 @@ import React from 'react';
 import {fireEvent, render} from '@testing-library/react-native';
 import {I18nProvider} from '../src/i18n/I18nContext';
 import {ThemeProvider} from '../src/theme/ThemeContext';
-import {NORMAL_DAY_CONFIG} from '../src/mock/configs';
+import {
+  FESTIVAL_DIWALI_CONFIG,
+  FESTIVAL_PONGAL_CONFIG,
+  NORMAL_DAY_CONFIG,
+} from '../src/mock/configs';
 import {MOCK_DOCTORS} from '../src/mock/data';
 import {SectionRenderer} from '../src/components/sections/SectionRenderer';
 import {SectionConfig} from '../src/types/config';
 
-function renderWithProviders(ui: React.ReactElement) {
+function renderWithProviders(
+  ui: React.ReactElement,
+  rawTheme = NORMAL_DAY_CONFIG.theme,
+) {
   return render(
     <I18nProvider>
-      <ThemeProvider rawTheme={NORMAL_DAY_CONFIG.theme}>{ui}</ThemeProvider>
+      <ThemeProvider rawTheme={rawTheme}>{ui}</ThemeProvider>
     </I18nProvider>,
   );
 }
 
 describe('SectionRenderer', () => {
-  it('renders a service_grid section with prices in rupees and triggers booking', () => {
+  it('renders a 2-column service_grid section with prices in rupees and triggers booking', () => {
     const serviceSection = NORMAL_DAY_CONFIG.sections.find(
       s => s.type === 'service_grid',
     );
@@ -45,6 +52,105 @@ describe('SectionRenderer', () => {
     );
   });
 
+  it('renders Pongal 3-column service_grid and offer banners cleanly', () => {
+    const pongalServices = FESTIVAL_PONGAL_CONFIG.sections.find(
+      s => s.type === 'service_grid',
+    );
+    const pongalTopBanner = FESTIVAL_PONGAL_CONFIG.sections.find(
+      s => s.id === 'sec_promo_pongal_top',
+    );
+    const pongalOffer = FESTIVAL_PONGAL_CONFIG.sections.find(
+      s => s.id === 'sec_offer_pongal',
+    );
+    expect(pongalServices).toBeDefined();
+    expect(pongalTopBanner).toBeDefined();
+    expect(pongalOffer).toBeDefined();
+
+    const {getByText} = renderWithProviders(
+      <>
+        <SectionRenderer
+          section={pongalTopBanner!}
+          doctors={MOCK_DOCTORS}
+          selectedCategoryFilter={null}
+          onSelectCategoryFilter={jest.fn()}
+          onQuickAction={jest.fn()}
+          onBookDoctor={jest.fn()}
+          onOpenDoctorDetail={jest.fn()}
+        />
+        <SectionRenderer
+          section={pongalOffer!}
+          doctors={MOCK_DOCTORS}
+          selectedCategoryFilter={null}
+          onSelectCategoryFilter={jest.fn()}
+          onQuickAction={jest.fn()}
+          onBookDoctor={jest.fn()}
+          onOpenDoctorDetail={jest.fn()}
+        />
+        <SectionRenderer
+          section={pongalServices!}
+          doctors={MOCK_DOCTORS}
+          selectedCategoryFilter={null}
+          onSelectCategoryFilter={jest.fn()}
+          onQuickAction={jest.fn()}
+          onBookDoctor={jest.fn()}
+          onOpenDoctorDetail={jest.fn()}
+        />
+      </>,
+      FESTIVAL_PONGAL_CONFIG.theme,
+    );
+
+    expect(getByText('Pongal Care Offers')).toBeTruthy();
+    expect(getByText('Parents Full Check')).toBeTruthy();
+    expect(getByText('₹999')).toBeTruthy();
+    expect(
+      getByText(
+        'Pongal Family Care Week · Flat ₹250 off Parent Health Checks · PONGAL250',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('renders Diwali hero and offer_strip cleanly', () => {
+    const diwaliHero = FESTIVAL_DIWALI_CONFIG.sections.find(
+      s => s.type === 'hero_banner',
+    );
+    const diwaliOffer = FESTIVAL_DIWALI_CONFIG.sections.find(
+      s => s.type === 'offer_strip',
+    );
+    expect(diwaliHero).toBeDefined();
+    expect(diwaliOffer).toBeDefined();
+
+    const {getByText} = renderWithProviders(
+      <>
+        <SectionRenderer
+          section={diwaliOffer!}
+          doctors={MOCK_DOCTORS}
+          selectedCategoryFilter={null}
+          onSelectCategoryFilter={jest.fn()}
+          onQuickAction={jest.fn()}
+          onBookDoctor={jest.fn()}
+          onOpenDoctorDetail={jest.fn()}
+        />
+        <SectionRenderer
+          section={diwaliHero!}
+          doctors={MOCK_DOCTORS}
+          selectedCategoryFilter={null}
+          onSelectCategoryFilter={jest.fn()}
+          onQuickAction={jest.fn()}
+          onBookDoctor={jest.fn()}
+          onOpenDoctorDetail={jest.fn()}
+        />
+      </>,
+      FESTIVAL_DIWALI_CONFIG.theme,
+    );
+
+    expect(
+      getByText('Trusted family doctors near you'),
+    ).toBeTruthy();
+    expect(getByText('Hyderabad')).toBeTruthy();
+    expect(getByText('Diwali Care Offers')).toBeTruthy();
+    expect(getByText('Health Checkup Packages from ₹499')).toBeTruthy();
+  });
+
   it('renders nothing and does not crash for unknown section types', () => {
     const unknownSection: SectionConfig = {
       id: 'sec_unknown_1',
@@ -70,4 +176,3 @@ describe('SectionRenderer', () => {
     expect(toJSON()).toBeNull();
   });
 });
-

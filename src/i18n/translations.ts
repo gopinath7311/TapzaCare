@@ -5,7 +5,8 @@ export interface TranslationDictionary {
   clinicLocationNormal: string;
   clinicLocationFestival: string;
   switchThemeNormal: string;
-  switchThemeFestival: string;
+  switchThemeDiwali: string;
+  switchThemePongal: string;
   switchThemeDark: string;
   homeGreetingPrefix: string;
   bookAppointment: string;
@@ -79,7 +80,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     clinicLocationNormal: 'Jubilee Hills Clinic · Hyderabad',
     clinicLocationFestival: 'Tapza Festive Care · Hyderabad & Vijayawada',
     switchThemeNormal: 'Normal Day',
-    switchThemeFestival: 'Diwali Festival',
+    switchThemeDiwali: 'Diwali Festival',
+    switchThemePongal: 'Pongal Festival',
     switchThemeDark: 'Night Care',
     homeGreetingPrefix: 'Namaste',
     bookAppointment: 'Book Visit',
@@ -156,7 +158,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     clinicLocationNormal: 'जुबली हिल्स क्लिनिक · हैदराबाद',
     clinicLocationFestival: 'तप्ज़ा उत्सव केयर · हैदराबाद और विजयवाड़ा',
     switchThemeNormal: 'सामान्य दिन',
-    switchThemeFestival: 'दिवाली उत्सव',
+    switchThemeDiwali: 'दिवाली उत्सव',
+    switchThemePongal: 'पोंगल उत्सव',
     switchThemeDark: 'नाइट केयर',
     homeGreetingPrefix: 'नमस्ते',
     bookAppointment: 'बुकिंग करें',
@@ -233,7 +236,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     clinicLocationNormal: 'జూబ్లీ హిల్స్ క్లినిక్ · హైదరాబాద్',
     clinicLocationFestival: 'తప్జా పండుగ కేర్ · హైదరాబాద్ & విజయవాడ',
     switchThemeNormal: 'సాధారణ రోజు',
-    switchThemeFestival: 'దీపావళి పండుగ',
+    switchThemeDiwali: 'దీపావళి పండుగ',
+    switchThemePongal: 'పొంగల్ పండుగ',
     switchThemeDark: 'నైట్ కేర్',
     homeGreetingPrefix: 'నమస్తే',
     bookAppointment: 'బుక్ చేయండి',

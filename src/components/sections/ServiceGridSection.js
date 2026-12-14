@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {Image, Pressable, StyleSheet, Text, View} from 'react-native';
 import {useTheme} from '../../theme/ThemeContext';
 import {useI18n} from '../../i18n/I18nContext';
@@ -59,6 +59,98 @@ function TokenSlipVisual({tokenCode, theme}) {
   );
 }
 
+function ServiceThumbnail({service, numColumns, theme}) {
+  const [failed, setFailed] = useState(false);
+  const imgSrc = resolveImageSource(service.imageKey, service.imageUrl);
+  const isCompact = numColumns === 3;
+  const computedDiscount =
+    !service.badge &&
+    typeof service.priceInr === 'number' &&
+    typeof service.originalPriceInr === 'number' &&
+    service.originalPriceInr > service.priceInr
+      ? `${Math.round(
+          ((service.originalPriceInr - service.priceInr) /
+            service.originalPriceInr) *
+            100,
+        )}% OFF`
+      : null;
+  const displayBadge = service.badge ?? computedDiscount;
+
+  if (imgSrc && !failed) {
+    return (
+      <View
+        style={[
+          styles.imageWrap,
+          {
+            height: isCompact ? 76 : 98,
+            borderRadius: theme.radii.sm,
+            backgroundColor: theme.colors.surfaceMuted,
+          },
+        ]}>
+        <Image
+          source={imgSrc}
+          style={styles.cardImage}
+          resizeMode="cover"
+          onError={() => setFailed(true)}
+        />
+        {displayBadge ? (
+          <View
+            style={[
+              styles.floatingBadge,
+              {
+                backgroundColor: theme.colors.accent,
+                borderRadius: theme.radii.xs,
+              },
+            ]}>
+            <Text
+              numberOfLines={1}
+              style={[styles.floatingBadgeText, {color: theme.colors.onAccent}]}>
+              {displayBadge}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.topRow}>
+      <View
+        style={[
+          styles.artBox,
+          {
+            backgroundColor: theme.colors.primarySoft,
+            borderRadius: theme.radii.sm,
+          },
+        ]}>
+        <AppIcon
+          name={service.icon || getCategoryIcon(service.category)}
+          color={theme.colors.primary}
+          size={20}
+        />
+      </View>
+      {displayBadge ? (
+        <View
+          style={[
+            styles.badge,
+            {
+              backgroundColor: theme.colors.accentSoft,
+              borderRadius: theme.radii.xs,
+              paddingHorizontal: 6,
+              paddingVertical: 3,
+            },
+          ]}>
+          <Text
+            numberOfLines={1}
+            style={[styles.badgeText, {color: theme.colors.accent}]}>
+            {displayBadge}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 function chunkRows(items, columns = 2) {
   const rows = [];
   for (let i = 0; i < items.length; i += columns) {
@@ -89,17 +181,19 @@ export function ServiceGridSection({
     return null;
   }
 
+  const numColumns = section.columns === 3 ? 3 : 2;
+  const isCompact = numColumns === 3;
   const filteredItems = selectedFilter
     ? allItems.filter(i => i.category === selectedFilter)
     : allItems;
   const displayItems = filteredItems.length > 0 ? filteredItems : allItems;
-  const rows = chunkRows(displayItems, 2);
+  const rows = chunkRows(displayItems, numColumns);
 
   const renderCard = (service, indexInGrid) => {
     const matchedDoctor =
       doctors.find(d => d.id === service.doctorId) ?? doctors[0];
 
-    if (service.variant === 'featured') {
+    if (service.variant === 'featured' && numColumns === 2) {
       const toneKey =
         service.pastelTone ?? (indexInGrid % 2 === 0 ? 'mint' : 'lavender');
       const pastel =
@@ -126,7 +220,6 @@ export function ServiceGridSection({
           <GradientBox
             colors={[pastel.bgStart, pastel.bgEnd]}
             style={[styles.featuredInner, {padding: theme.spacing.sm}]}>
-            {/* Top row: icon badge + title */}
             <View style={styles.featuredTop}>
               <View
                 style={[
@@ -161,7 +254,6 @@ export function ServiceGridSection({
               ) : null}
             </View>
 
-            {/* Bottom row: CTA pill on left + visual on right */}
             <View style={styles.featuredBottomRow}>
               <View
                 style={[
@@ -221,78 +313,57 @@ export function ServiceGridSection({
             backgroundColor: theme.colors.surface,
             borderColor: theme.colors.border,
             borderRadius: theme.radii.md,
-            padding: theme.spacing.sm,
+            shadowColor: theme.colors.shadow,
+            padding: isCompact ? theme.spacing.xs : theme.spacing.sm,
             opacity: pressed ? 0.88 : 1,
           },
         ]}>
-        <View style={styles.topRow}>
-          <View
+        <View>
+          <ServiceThumbnail
+            service={service}
+            numColumns={numColumns}
+            theme={theme}
+          />
+
+          <Text
+            numberOfLines={2}
             style={[
-              styles.artBox,
-              {
-                backgroundColor: theme.colors.primarySoft,
-                borderRadius: theme.radii.sm,
-              },
+              styles.name,
+              isCompact ? styles.nameCompact : theme.typography.bodySmall,
+              {color: theme.colors.textPrimary, marginTop: theme.spacing.xs},
             ]}>
-            <AppIcon
-              name={service.icon || getCategoryIcon(service.category)}
-              color={theme.colors.primary}
-              size={20}
-            />
-          </View>
-          {service.badge ? (
-            <View
+            {service.name}
+          </Text>
+
+          {service.durationLabel ? (
+            <Text
+              numberOfLines={1}
               style={[
-                styles.badge,
-                {
-                  backgroundColor: theme.colors.accentSoft,
-                  borderRadius: theme.radii.xs,
-                  paddingHorizontal: 6,
-                  paddingVertical: 3,
-                },
+                isCompact ? styles.durationCompact : theme.typography.caption,
+                {color: theme.colors.textSecondary, marginTop: 2},
               ]}>
-              <Text
-                numberOfLines={1}
-                style={[styles.badgeText, {color: theme.colors.accent}]}>
-                {service.badge}
-              </Text>
-            </View>
+              {service.durationLabel}
+            </Text>
           ) : null}
         </View>
 
-        <Text
-          numberOfLines={2}
+        <View
           style={[
-            styles.name,
-            theme.typography.bodySmall,
-            {color: theme.colors.textPrimary, marginTop: theme.spacing.xs},
+            styles.bottomRow,
+            isCompact ? styles.bottomRowCompact : null,
+            {marginTop: theme.spacing.xs},
           ]}>
-          {service.name}
-        </Text>
-
-        {service.durationLabel ? (
-          <Text
-            numberOfLines={1}
-            style={[
-              theme.typography.caption,
-              {color: theme.colors.textSecondary, marginTop: 2},
-            ]}>
-            {service.durationLabel}
-          </Text>
-        ) : null}
-
-        <View style={[styles.bottomRow, {marginTop: theme.spacing.sm}]}>
           {typeof service.priceInr === 'number' ? (
             <View style={styles.priceGroup}>
               <Text
                 style={[
                   styles.price,
-                  theme.typography.bodySmall,
+                  isCompact ? styles.priceCompact : theme.typography.bodySmall,
                   {color: theme.colors.textPrimary},
                 ]}>
                 ₹{service.priceInr}
               </Text>
-              {service.originalPriceInr ? (
+              {service.originalPriceInr && !isCompact ? (
                 <Text
                   style={[
                     styles.mrp,
@@ -312,17 +383,17 @@ export function ServiceGridSection({
               {
                 backgroundColor: theme.colors.primary,
                 borderRadius: theme.radii.sm,
-                minHeight: 34,
-                paddingHorizontal: 10,
+                minHeight: isCompact ? 28 : 34,
+                paddingHorizontal: isCompact ? 8 : 10,
               },
             ]}>
             <Text
               numberOfLines={1}
               style={[
-                styles.addPillText,
+                isCompact ? styles.addPillTextCompact : styles.addPillText,
                 {color: theme.colors.onPrimary},
               ]}>
-              {t.bookAppointment}
+              {isCompact ? '+' : t.bookAppointment}
             </Text>
           </View>
         </View>
@@ -335,7 +406,7 @@ export function ServiceGridSection({
       background={section.background}
       style={{
         paddingHorizontal: theme.spacing.md,
-        paddingVertical: theme.spacing.sm,
+        paddingVertical: theme.spacing.md,
       }}>
       <View style={[styles.headerRow, {marginBottom: theme.spacing.sm}]}>
         <View style={styles.titleWithIcon}>
@@ -417,15 +488,17 @@ export function ServiceGridSection({
         )}
       </View>
 
-      <View style={[styles.rowsList, {gap: theme.spacing.sm}]}>
+      <View style={[styles.rowsList, {gap: theme.spacing.xs}]}>
         {rows.map((rowItems, rowIndex) => (
           <View
             key={`row_${rowIndex}`}
             style={[styles.gridRow, {gap: theme.spacing.xs}]}>
             {rowItems.map((service, colIndex) =>
-              renderCard(service, rowIndex * 2 + colIndex),
+              renderCard(service, rowIndex * numColumns + colIndex),
             )}
-            {rowItems.length === 1 ? <View style={styles.emptyCol} /> : null}
+            {Array.from({length: numColumns - rowItems.length}).map((_, idx) => (
+              <View key={`empty_${rowIndex}_${idx}`} style={styles.emptyCol} />
+            ))}
           </View>
         ))}
       </View>
@@ -576,6 +649,32 @@ const styles = StyleSheet.create({
     flex: 1,
     borderWidth: 1,
     justifyContent: 'space-between',
+    shadowOffset: {width: 0, height: 4},
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  imageWrap: {
+    width: '100%',
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  cardImage: {
+    width: '100%',
+    height: '100%',
+  },
+  floatingBadge: {
+    position: 'absolute',
+    top: 6,
+    left: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    maxWidth: '88%',
+  },
+  floatingBadgeText: {
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.2,
   },
   topRow: {
     flexDirection: 'row',
@@ -600,11 +699,23 @@ const styles = StyleSheet.create({
   name: {
     fontWeight: '700',
   },
+  nameCompact: {
+    fontSize: 12,
+    lineHeight: 15,
+    fontWeight: '700',
+  },
+  durationCompact: {
+    fontSize: 10,
+    lineHeight: 13,
+  },
   bottomRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 6,
+  },
+  bottomRowCompact: {
+    gap: 4,
   },
   priceGroup: {
     flexDirection: 'row',
@@ -613,6 +724,11 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   price: {
+    fontWeight: '800',
+  },
+  priceCompact: {
+    fontSize: 13,
+    lineHeight: 17,
     fontWeight: '800',
   },
   mrp: {
@@ -625,5 +741,9 @@ const styles = StyleSheet.create({
   addPillText: {
     fontSize: 11,
     fontWeight: '700',
+  },
+  addPillTextCompact: {
+    fontSize: 14,
+    fontWeight: '800',
   },
 });

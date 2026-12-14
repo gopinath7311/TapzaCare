@@ -28,7 +28,8 @@ export function ProfileScreen({onOpenAdminEditor}) {
 
   const presetOptions = [
     {key: 'normal', label: t.switchThemeNormal, icon: 'sun'},
-    {key: 'festival', label: t.switchThemeFestival, icon: 'sparkles'},
+    {key: 'diwali', label: t.switchThemeDiwali, icon: 'sparkles'},
+    {key: 'pongal', label: t.switchThemePongal, icon: 'sparkles'},
     {key: 'dark', label: t.switchThemeDark, icon: 'moon'},
   ];
 

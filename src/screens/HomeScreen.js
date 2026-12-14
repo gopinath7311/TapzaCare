@@ -89,13 +89,26 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
     const padBottom = interpolate(
       scrollY.value,
       [0, 90],
-      [12, 8],
+      [12, 6],
       Extrapolation.CLAMP,
     );
     return {
       paddingBottom: padBottom,
     };
   });
+
+  const brandScaleStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        scale: interpolate(
+          scrollY.value,
+          [0, 90],
+          [1, 0.94],
+          Extrapolation.CLAMP,
+        ),
+      },
+    ],
+  }));
 
   const headerSolidBackdropStyle = useAnimatedStyle(() => {
     if (!useOverlayHeader) {
@@ -135,7 +148,7 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
   );
 
   const cyclePreset = () => {
-    const order = ['normal', 'festival', 'dark'];
+    const order = ['normal', 'diwali', 'pongal', 'dark'];
     const idx = order.indexOf(activePreset);
     const next = order[(idx + 1) % order.length];
     switchPreset(next).catch(() => {});
@@ -151,8 +164,10 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
     language === 'en' ? 'EN' : language === 'hi' ? 'हि' : 'తె';
 
   const presetLabel =
-    activePreset === 'festival'
-      ? t.switchThemeFestival
+    activePreset === 'diwali'
+      ? t.switchThemeDiwali
+      : activePreset === 'pongal'
+      ? t.switchThemePongal
       : activePreset === 'dark'
       ? t.switchThemeDark
       : t.switchThemeNormal;
@@ -215,7 +230,7 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
 
         <View style={styles.headerTopRow}>
           <View style={styles.brandBlock}>
-            <View style={styles.brandTitleRow}>
+            <Animated.View style={[styles.brandTitleRow, brandScaleStyle]}>
               <AppIcon
                 name={theme.festival ? 'sparkles' : 'map-pin'}
                 color={theme.colors.onPrimary}
@@ -230,7 +245,7 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
                 ]}>
                 {t.appName}
               </Text>
-            </View>
+            </Animated.View>
             <Animated.View style={[styles.subtitleWrap, subtitleAnimatedStyle]}>
               <Text
                 numberOfLines={1}
@@ -262,7 +277,7 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
                 ]}>
                 <AppIcon
                   name={
-                    activePreset === 'festival'
+                    activePreset === 'diwali' || activePreset === 'pongal'
                       ? 'sparkles'
                       : activePreset === 'dark'
                       ? 'moon'
@@ -427,9 +442,8 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
           {config.sections.map((section, index) => {
             const sectionY = sectionPositions[section.id];
             const enteredViewport =
-              index < 4 ||
-              sectionY === undefined ||
-              sectionY <= visibleBoundary;
+              index < 3 ||
+              (sectionY !== undefined && sectionY <= visibleBoundary);
 
             const isHeroUnderOverlay =
               index === 0 &&

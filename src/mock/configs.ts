@@ -44,7 +44,7 @@ export const NORMAL_DAY_CONFIG: LayoutConfig = {
           subtitle:
             'Book Jubilee Hills & Vijayawada clinics, track medicines, and order lab checks in seconds.',
           ctaLabel: 'Book a Doctor',
-          imageKey: 'hero-doctor',
+          imageKey: 'hero-doctor-cutout',
           targetScreen: 'bookings',
           slideDotsCount: 4,
         },
@@ -80,11 +80,18 @@ export const NORMAL_DAY_CONFIG: LayoutConfig = {
           pastelTone: 'mint',
         },
         {
-          id: 'cat_medicines',
-          label: 'Buy Medicines',
-          icon: 'briefcase-medical',
+          id: 'cat_vaccines',
+          label: 'Vaccines',
+          icon: 'syringe',
           filterKey: 'vaccines',
           pastelTone: 'peach',
+        },
+        {
+          id: 'cat_family',
+          label: 'Family Care',
+          icon: 'heart',
+          filterKey: 'elder',
+          pastelTone: 'sky',
         },
       ],
     },
@@ -95,7 +102,7 @@ export const NORMAL_DAY_CONFIG: LayoutConfig = {
       ctaLabel: 'See All',
       background: {
         kind: 'color',
-        value: '#F4F8FA',
+        value: '#FFFFFF',
       },
       items: [
         {
@@ -108,7 +115,7 @@ export const NORMAL_DAY_CONFIG: LayoutConfig = {
         },
         {
           id: 'qa_rx',
-          label: 'Prescription\nRenewals',
+          label: 'Prescriptions',
           icon: 'file-text',
           action: 'prescriptions',
           pastelTone: 'lavender',
@@ -138,9 +145,10 @@ export const NORMAL_DAY_CONFIG: LayoutConfig = {
       title: 'Clinic Services · Instant Token',
       titleIcon: 'heart-pulse',
       ctaLabel: 'See All',
+      columns: 2,
       background: {
-        kind: 'color',
-        value: '#F4F8FA',
+        kind: 'gradient',
+        value: '#EAF5F3,#F4F8FA',
       },
       items: [
         {
@@ -175,6 +183,7 @@ export const NORMAL_DAY_CONFIG: LayoutConfig = {
           originalPriceInr: 500,
           badge: 'POPULAR',
           durationLabel: '15 min',
+          imageKey: 'service-consult',
           doctorId: 'doc_rameshwar',
         },
         {
@@ -185,6 +194,7 @@ export const NORMAL_DAY_CONFIG: LayoutConfig = {
           originalPriceInr: 650,
           badge: 'FASTING',
           durationLabel: 'Report in 4h',
+          imageKey: 'service-lab',
           doctorId: 'doc_lakshmi',
         },
         {
@@ -194,6 +204,7 @@ export const NORMAL_DAY_CONFIG: LayoutConfig = {
           priceInr: 599,
           badge: 'HOME SAMPLE',
           durationLabel: 'Same day',
+          imageKey: 'service-lab',
           doctorId: 'doc_rameshwar',
         },
         {
@@ -201,29 +212,29 @@ export const NORMAL_DAY_CONFIG: LayoutConfig = {
           name: 'Child Immunity & Vaccine',
           category: 'vaccines',
           priceInr: 550,
+          badge: 'PEDIATRICS',
           durationLabel: '20 min',
+          imageKey: 'service-vaccine',
           doctorId: 'doc_ananya',
         },
       ],
     },
     {
-      id: 'sec_offer_normal',
+      id: 'sec_offer_normal_strip',
       type: 'offer_strip',
       background: {
-        kind: 'color',
-        value: '#F4F8FA',
+        kind: 'gradient',
+        value: '#1E4E79,#0B7D6E',
       },
       items: [
         {
-          id: 'offer_1',
-          variant: 'promo_card',
-          headlinePrefix: 'Your Health',
-          headlineAccent: 'Our Priority',
-          subtitle: 'Stay healthy. Live better.',
-          message: 'Stay healthy. Live better.',
-          ctaLabel: 'Know More',
-          imageKey: 'promo-heart',
-          targetScreen: 'prescriptions',
+          id: 'offer_normal_band',
+          variant: 'strip',
+          message:
+            'Free home blood sample pickup on lab orders above ₹499 · TAPZACARE',
+          code: 'TAPZACARE',
+          ctaLabel: 'Book Lab',
+          targetScreen: 'bookings',
         },
       ],
     },
@@ -232,8 +243,8 @@ export const NORMAL_DAY_CONFIG: LayoutConfig = {
       type: 'doctor_carousel',
       title: 'Available Today at Tapza Clinics',
       background: {
-        kind: 'gradient',
-        value: '#EBF5F3,#F4F8FA',
+        kind: 'color',
+        value: '#FFFFFF',
       },
       items: [
         {
@@ -258,91 +269,186 @@ export const NORMAL_DAY_CONFIG: LayoutConfig = {
         },
       ],
     },
+    {
+      id: 'sec_offer_normal',
+      type: 'offer_strip',
+      background: {
+        kind: 'color',
+        value: '#F4F8FA',
+      },
+      items: [
+        {
+          id: 'offer_1',
+          variant: 'promo_card',
+          headlinePrefix: 'Your Health',
+          headlineAccent: 'Our Priority',
+          subtitle: 'Stay healthy. Live better.',
+          message: 'Stay healthy. Live better.',
+          ctaLabel: 'Know More',
+          imageKey: 'promo-heart',
+          imagePosition: 'right',
+          targetScreen: 'prescriptions',
+        },
+      ],
+    },
   ],
 };
 
 export const FESTIVAL_DIWALI_CONFIG: LayoutConfig = {
   version: 2,
   theme: {
-    primary: '#B83B1D',
-    secondary: '#7A2048',
-    background: '#FFF8F0',
+    primary: '#6A1B6D',
+    secondary: '#4A1259',
+    background: '#FFF7FA',
     surface: '#FFFFFF',
-    textPrimary: '#2D1610',
-    textSecondary: '#734B3E',
-    accent: '#D9820B',
+    textPrimary: '#29102A',
+    textSecondary: '#6F496B',
+    accent: '#E07A18',
     isDark: false,
     festival: {
       name: 'Diwali Swasthya Utsav',
-      greeting: 'Shubh Deepavali · Wishing your family bright health!',
-      bannerImageUrl:
-        'https://images.unsplash.com/photo-1574265935185-f5d79b31f7f0?auto=format&fit=crop&w=900&q=60',
+      greeting: 'Shubh Deepavali · Swasth Rahein, Khush Rahein!',
+      bannerImageUrl: 'diwali-hero-bg',
     },
   },
   header: {
-    style: 'solid',
+    style: 'overlay',
     showThemeToggle: true,
     showLanguageToggle: true,
   },
   tabs: [
-    {id: 'tab_home', label: 'Utsav Home', icon: 'sparkles', screen: 'home'},
+    {id: 'tab_home', label: 'Diwali Home', icon: 'sparkles', screen: 'home'},
+    {id: 'tab_bookings', label: 'Bookings', icon: 'calendar', screen: 'bookings'},
     {
       id: 'tab_prescriptions',
       label: 'Rx & Pills',
       icon: 'pill',
       screen: 'prescriptions',
     },
-    {id: 'tab_bookings', label: 'Bookings', icon: 'calendar', screen: 'bookings'},
     {id: 'tab_profile', label: 'Profile', icon: 'user', screen: 'profile'},
   ],
   sections: [
-    {
-      id: 'sec_offer_diwali',
-      type: 'offer_strip',
-      background: {
-        kind: 'gradient',
-        value: '#7A2048,#B83B1D',
-      },
-      items: [
-        {
-          id: 'offer_diwali_1',
-          variant: 'strip',
-          message:
-            'Diwali Family Care Week · Flat ₹200 off Parent Health Checks · DIWALI200',
-          code: 'DIWALI200',
-          ctaLabel: 'Claim',
-          targetScreen: 'bookings',
-        },
-      ],
-    },
     {
       id: 'sec_hero_diwali',
       type: 'hero_banner',
       background: {
         kind: 'image',
-        value:
-          'https://images.unsplash.com/photo-1574265935185-f5d79b31f7f0?auto=format&fit=crop&w=900&q=60',
+        value: 'diwali-hero-bg',
       },
       items: [
         {
           id: 'hero_diwali',
           badgeText: 'DIWALI FAMILY SPECIAL',
-          title: 'Gift parents a full-body health check',
+          title: 'Trusted family doctors near you',
           subtitle:
-            'Festive evening clinics open till 9:30 PM across Hyderabad & Vijayawada.',
-          ctaLabel: 'Book Festive Check',
-          imageKey: 'hero-doctor',
+            'Book appointments, get care and stay healthy this festive season.',
+          locationText: 'Hyderabad',
+          ctaLabel: 'Book Diwali Check',
+          imageKey: 'hero-doctor-cutout',
+          targetScreen: 'bookings',
+          slideDotsCount: 3,
+        },
+      ],
+    },
+    {
+      id: 'sec_promo_diwali',
+      type: 'offer_strip',
+      background: {
+        kind: 'color',
+        value: '#FFF7FA',
+      },
+      items: [
+        {
+          id: 'offer_diwali_card',
+          variant: 'compact_banner',
+          headlinePrefix: 'Diwali Care Offers',
+          subtitle: 'Health Checkup Packages from ₹499',
+          message: 'Health Checkup Packages from ₹499',
+          code: 'DIWALI200',
+          ctaLabel: 'Explore',
+          imageKey: 'diwali-offer',
           targetScreen: 'bookings',
         },
       ],
     },
     {
-      id: 'sec_doctors_diwali',
-      type: 'doctor_carousel',
-      title: 'Evening Festival Clinic Doctors',
+      id: 'sec_services_diwali',
+      type: 'service_grid',
+      title: 'Diwali Wellness Bundles',
+      titleIcon: 'sparkles',
+      columns: 2,
       background: {
         kind: 'gradient',
-        value: '#FFF1DE,#FFF8F0',
+        value: '#FCEBF3,#FFF7FA',
+      },
+      items: [
+        {
+          id: 'srv_diwali_parents',
+          name: 'Parents Full Health Check',
+          category: 'labs',
+          priceInr: 999,
+          originalPriceInr: 1499,
+          badge: 'DIWALI OFFER',
+          durationLabel: '42 tests',
+          imageKey: 'diwali-offer',
+          doctorId: 'doc_lakshmi',
+        },
+        {
+          id: 'srv_diwali_lungs',
+          name: 'Smoke & Respiratory Check',
+          category: 'consult',
+          priceInr: 349,
+          originalPriceInr: 500,
+          badge: 'FESTIVE CARE',
+          durationLabel: '15 min',
+          imageKey: 'service-consult',
+          doctorId: 'doc_rameshwar',
+        },
+        {
+          id: 'srv_diwali_sweets',
+          name: 'Festive Sugar & Lipid Panel',
+          category: 'labs',
+          priceInr: 399,
+          originalPriceInr: 599,
+          badge: 'POPULAR',
+          durationLabel: '3h report',
+          imageKey: 'service-lab',
+          doctorId: 'doc_lakshmi',
+        },
+        {
+          id: 'srv_diwali_joint',
+          name: 'Senior Joint & Bone Check',
+          category: 'elder',
+          priceInr: 499,
+          originalPriceInr: 699,
+          durationLabel: '20 min',
+          imageKey: 'service-vaccine',
+          doctorId: 'doc_karthik',
+        },
+      ],
+    },
+    {
+      id: 'sec_categories_diwali',
+      type: 'category_chips',
+      background: {
+        kind: 'color',
+        value: '#FFFFFF',
+      },
+      items: [
+        {id: 'cat_elder', label: 'Parents Check', icon: 'heart', filterKey: 'elder'},
+        {id: 'cat_labs', label: 'Lab Tests', icon: 'flask', filterKey: 'labs'},
+        {id: 'cat_consult', label: 'Consult', icon: 'stethoscope', filterKey: 'consult'},
+        {id: 'cat_pharmacy', label: 'Pharmacy', icon: 'pill', filterKey: 'pharmacy'},
+        {id: 'cat_vaccines', label: 'Vaccines', icon: 'syringe', filterKey: 'vaccines'},
+      ],
+    },
+    {
+      id: 'sec_doctors_diwali',
+      type: 'doctor_carousel',
+      title: 'Evening Diwali Clinic Doctors',
+      background: {
+        kind: 'color',
+        value: '#FDF0F6',
       },
       items: [
         {
@@ -363,51 +469,22 @@ export const FESTIVAL_DIWALI_CONFIG: LayoutConfig = {
       ],
     },
     {
-      id: 'sec_services_diwali',
-      type: 'service_grid',
-      title: 'Diwali Wellness Bundles',
+      id: 'sec_offer_diwali_band',
+      type: 'offer_strip',
       background: {
-        kind: 'color',
-        value: '#FCEBD5',
+        kind: 'gradient',
+        value: '#4A1259,#8B2276',
       },
       items: [
         {
-          id: 'srv_diwali_parents',
-          name: 'Parents Full Health Check',
-          category: 'labs',
-          priceInr: 999,
-          originalPriceInr: 1499,
-          badge: 'DIWALI OFFER',
-          durationLabel: '42 tests',
-          doctorId: 'doc_lakshmi',
-        },
-        {
-          id: 'srv_diwali_lungs',
-          name: 'Smoke & Respiratory Check',
-          category: 'consult',
-          priceInr: 349,
-          originalPriceInr: 500,
-          badge: 'FESTIVE CARE',
-          durationLabel: '15 min',
-          doctorId: 'doc_rameshwar',
-        },
-        {
-          id: 'srv_diwali_sweets',
-          name: 'Festive Sugar & Lipid Panel',
-          category: 'labs',
-          priceInr: 399,
-          originalPriceInr: 599,
-          badge: 'POPULAR',
-          durationLabel: '3h report',
-          doctorId: 'doc_lakshmi',
-        },
-        {
-          id: 'srv_diwali_eye',
-          name: 'Senior Joint & Bone Check',
-          category: 'consult',
-          priceInr: 499,
-          durationLabel: '20 min',
-          doctorId: 'doc_karthik',
+          id: 'offer_diwali_1',
+          variant: 'strip',
+          imageKey: 'diwali-offer',
+          message:
+            'Diwali Elder Care Week · Flat ₹200 off Parent Health Checks · DIWALI200',
+          code: 'DIWALI200',
+          ctaLabel: 'Claim',
+          targetScreen: 'bookings',
         },
       ],
     },
@@ -415,6 +492,261 @@ export const FESTIVAL_DIWALI_CONFIG: LayoutConfig = {
       id: 'sec_quick_diwali',
       type: 'quick_actions',
       title: 'Care Shortcuts',
+      background: {
+        kind: 'color',
+        value: '#FFF7FA',
+      },
+      items: [
+        {
+          id: 'qa_book',
+          label: 'Book Visit',
+          icon: 'calendar',
+          action: 'book',
+          pastelTone: 'sky',
+          visualKey: 'stethoscope',
+        },
+        {
+          id: 'qa_rx',
+          label: 'Prescriptions',
+          icon: 'file-text',
+          action: 'prescriptions',
+          pastelTone: 'lavender',
+          visualKey: 'pills',
+        },
+        {
+          id: 'qa_rem',
+          label: 'Reminders',
+          icon: 'bell',
+          action: 'reminders',
+          pastelTone: 'mint',
+          visualKey: 'clock',
+        },
+        {
+          id: 'qa_fam',
+          label: 'Family',
+          icon: 'users',
+          action: 'family',
+          pastelTone: 'peach',
+          visualKey: 'hearts',
+        },
+      ],
+    },
+  ],
+};
+
+export const FESTIVAL_PONGAL_CONFIG: LayoutConfig = {
+  version: 3,
+  theme: {
+    primary: '#A62C2B',
+    secondary: '#1B5E3A',
+    background: '#FFF9EE',
+    surface: '#FFFFFF',
+    textPrimary: '#2B1610',
+    textSecondary: '#6E4C3E',
+    accent: '#D97706',
+    isDark: false,
+    festival: {
+      name: 'Pongal Swasthya Utsav',
+      greeting: 'Happy Pongal · Sankranti Subhakankshalu!',
+      bannerImageUrl: 'pongal-hero-bg',
+    },
+  },
+  header: {
+    style: 'overlay',
+    showThemeToggle: true,
+    showLanguageToggle: true,
+  },
+  tabs: [
+    {id: 'tab_home', label: 'Pongal Home', icon: 'sparkles', screen: 'home'},
+    {
+      id: 'tab_prescriptions',
+      label: 'Rx & Pills',
+      icon: 'pill',
+      screen: 'prescriptions',
+    },
+    {id: 'tab_bookings', label: 'Bookings', icon: 'calendar', screen: 'bookings'},
+    {id: 'tab_profile', label: 'Profile', icon: 'user', screen: 'profile'},
+  ],
+  sections: [
+    {
+      id: 'sec_hero_pongal',
+      type: 'hero_banner',
+      background: {
+        kind: 'image',
+        value: 'pongal-hero-bg',
+      },
+      items: [
+        {
+          id: 'hero_pongal',
+          badgeText: 'PONGAL FAMILY SPECIAL',
+          title: 'Harvest good health for your whole family',
+          subtitle:
+            'Festive morning & evening clinics open across Hyderabad & Vijayawada.',
+          locationText: 'Hyderabad',
+          ctaLabel: 'Book Pongal Check',
+          targetScreen: 'bookings',
+          slideDotsCount: 3,
+        },
+      ],
+    },
+    {
+      id: 'sec_promo_pongal_top',
+      type: 'offer_strip',
+      background: {
+        kind: 'color',
+        value: '#FFF9EE',
+      },
+      items: [
+        {
+          id: 'offer_pongal_top_card',
+          variant: 'compact_banner',
+          headlinePrefix: 'Pongal Care Offers',
+          subtitle: 'Festive Checkup Packages from ₹399',
+          message: 'Festive Checkup Packages from ₹399',
+          code: 'PONGAL250',
+          ctaLabel: 'Explore',
+          imageKey: 'pongal-offer',
+          targetScreen: 'bookings',
+        },
+      ],
+    },
+    {
+      id: 'sec_offer_pongal',
+      type: 'offer_strip',
+      background: {
+        kind: 'gradient',
+        value: '#1B5E3A,#2E7D4F',
+      },
+      items: [
+        {
+          id: 'offer_pongal_1',
+          variant: 'strip',
+          imageKey: 'pongal-offer',
+          message:
+            'Pongal Family Care Week · Flat ₹250 off Parent Health Checks · PONGAL250',
+          code: 'PONGAL250',
+          ctaLabel: 'Claim',
+          targetScreen: 'bookings',
+        },
+      ],
+    },
+    {
+      id: 'sec_categories_pongal',
+      type: 'category_chips',
+      background: {
+        kind: 'color',
+        value: '#FFF9EE',
+      },
+      items: [
+        {id: 'cat_elder', label: 'Parents Check', icon: 'heart', filterKey: 'elder'},
+        {id: 'cat_labs', label: 'Lab Tests', icon: 'flask', filterKey: 'labs'},
+        {id: 'cat_consult', label: 'Consult', icon: 'stethoscope', filterKey: 'consult'},
+        {id: 'cat_pharmacy', label: 'Pharmacy', icon: 'pill', filterKey: 'pharmacy'},
+        {id: 'cat_vaccines', label: 'Vaccines', icon: 'syringe', filterKey: 'vaccines'},
+      ],
+    },
+    {
+      id: 'sec_services_pongal',
+      type: 'service_grid',
+      title: 'Pongal Wellness Bundles',
+      titleIcon: 'sparkles',
+      columns: 3,
+      background: {
+        kind: 'color',
+        value: '#FCE9C8',
+      },
+      items: [
+        {
+          id: 'srv_pongal_parents',
+          name: 'Parents Full Check',
+          category: 'labs',
+          priceInr: 999,
+          originalPriceInr: 1499,
+          badge: 'PONGAL',
+          durationLabel: '42 tests',
+          imageKey: 'pongal-family',
+          doctorId: 'doc_lakshmi',
+        },
+        {
+          id: 'srv_pongal_sugar',
+          name: 'Sweet & Sugar Panel',
+          category: 'labs',
+          priceInr: 399,
+          originalPriceInr: 599,
+          badge: 'POPULAR',
+          durationLabel: '3h report',
+          imageKey: 'service-lab',
+          doctorId: 'doc_rameshwar',
+        },
+        {
+          id: 'srv_pongal_immunity',
+          name: 'Family Immunity Pack',
+          category: 'vaccines',
+          priceInr: 549,
+          badge: 'UTSAV',
+          durationLabel: '20 min',
+          imageKey: 'pongal-offer',
+          doctorId: 'doc_ananya',
+        },
+        {
+          id: 'srv_pongal_consult',
+          name: 'Festive GP Consult',
+          category: 'consult',
+          priceInr: 349,
+          badge: '15 MIN',
+          durationLabel: 'In-clinic',
+          imageKey: 'service-consult',
+          doctorId: 'doc_rameshwar',
+        },
+        {
+          id: 'srv_pongal_vaccine',
+          name: 'Child & Senior Flu Shot',
+          category: 'vaccines',
+          priceInr: 499,
+          badge: 'VACCINE',
+          durationLabel: '15 min',
+          imageKey: 'service-vaccine',
+          doctorId: 'doc_ananya',
+        },
+        {
+          id: 'srv_pongal_joint',
+          name: 'Senior Joint Care',
+          category: 'elder',
+          priceInr: 499,
+          originalPriceInr: 699,
+          durationLabel: '20 min',
+          imageKey: 'pongal-family',
+          doctorId: 'doc_karthik',
+        },
+      ],
+    },
+    {
+      id: 'sec_promo_pongal',
+      type: 'offer_strip',
+      background: {
+        kind: 'color',
+        value: '#FFF9EE',
+      },
+      items: [
+        {
+          id: 'offer_pongal_card',
+          variant: 'promo_card',
+          headlinePrefix: 'Pongal Health Offers',
+          headlineAccent: 'Up to 50% OFF',
+          subtitle: 'Home sample checks & medicine refills for elders.',
+          message: 'Home sample checks & medicine refills for elders.',
+          code: 'PONGAL250',
+          ctaLabel: 'Explore Rx',
+          imageKey: 'pongal-offer',
+          imagePosition: 'left',
+          targetScreen: 'prescriptions',
+        },
+      ],
+    },
+    {
+      id: 'sec_quick_pongal',
+      type: 'quick_actions',
+      title: 'Harvest Care Shortcuts',
       background: {
         kind: 'color',
         value: '#FFFFFF',
@@ -430,7 +762,7 @@ export const FESTIVAL_DIWALI_CONFIG: LayoutConfig = {
         },
         {
           id: 'qa_book',
-          label: 'Book Visit',
+          label: 'Book',
           icon: 'calendar',
           action: 'book',
           pastelTone: 'sky',
@@ -455,25 +787,41 @@ export const FESTIVAL_DIWALI_CONFIG: LayoutConfig = {
       ],
     },
     {
-      id: 'sec_categories_diwali',
-      type: 'category_chips',
+      id: 'sec_doctors_pongal',
+      type: 'doctor_carousel',
+      title: 'Pongal Holiday Clinic Doctors',
       background: {
-        kind: 'color',
-        value: '#FFF8F0',
+        kind: 'gradient',
+        value: '#FFF0D6,#FFF9EE',
       },
       items: [
-        {id: 'cat_elder', label: 'Parents Check', icon: 'heart', filterKey: 'elder'},
-        {id: 'cat_labs', label: 'Lab Tests', icon: 'flask', filterKey: 'labs'},
-        {id: 'cat_consult', label: 'Consult', icon: 'stethoscope', filterKey: 'consult'},
-        {id: 'cat_pharmacy', label: 'Pharmacy', icon: 'pill', filterKey: 'pharmacy'},
-        {id: 'cat_vaccines', label: 'Vaccines', icon: 'syringe', filterKey: 'vaccines'},
+        {
+          doctorId: 'doc_lakshmi',
+          nextAvailableSlot: 'Today, 06:00 PM',
+          highlightTag: 'Parent Care',
+        },
+        {
+          doctorId: 'doc_karthik',
+          nextAvailableSlot: 'Today, 07:15 PM',
+          highlightTag: 'Joint Relief',
+        },
+        {
+          doctorId: 'doc_rameshwar',
+          nextAvailableSlot: 'Today, 05:30 PM',
+          highlightTag: 'Festive Walk-in',
+        },
+        {
+          doctorId: 'doc_ananya',
+          nextAvailableSlot: 'Tomorrow, 10:00 AM',
+          highlightTag: 'Kids Clinic',
+        },
       ],
     },
   ],
 };
 
 export const DARK_CARE_CONFIG: LayoutConfig = {
-  version: 3,
+  version: 4,
   theme: {
     primary: '#2CC5B3',
     secondary: '#5DA9E9',
@@ -516,7 +864,7 @@ export const DARK_CARE_CONFIG: LayoutConfig = {
           subtitle:
             'Gentle low-glare view for bedtime medicine checks and next-day clinic slots.',
           ctaLabel: 'Check Night Doses',
-          imageKey: 'hero-doctor',
+          imageKey: 'hero-doctor-cutout',
           targetScreen: 'prescriptions',
         },
       ],
@@ -570,7 +918,7 @@ export const DARK_CARE_CONFIG: LayoutConfig = {
       title: 'Late Evening & Morning Slots',
       background: {
         kind: 'color',
-        value: '#0E171A',
+        value: '#112026',
       },
       items: [
         {
@@ -594,6 +942,7 @@ export const DARK_CARE_CONFIG: LayoutConfig = {
       id: 'sec_services_dark',
       type: 'service_grid',
       title: 'Morning Home Sample Tests',
+      columns: 2,
       background: {
         kind: 'color',
         value: '#121E22',
@@ -606,6 +955,7 @@ export const DARK_CARE_CONFIG: LayoutConfig = {
           priceInr: 199,
           badge: '6 AM PICKUP',
           durationLabel: 'Home visit',
+          imageKey: 'service-lab',
           doctorId: 'doc_lakshmi',
         },
         {
@@ -616,6 +966,7 @@ export const DARK_CARE_CONFIG: LayoutConfig = {
           originalPriceInr: 700,
           badge: 'MORNING',
           durationLabel: 'Same day',
+          imageKey: 'service-lab',
           doctorId: 'doc_rameshwar',
         },
       ],
@@ -625,6 +976,7 @@ export const DARK_CARE_CONFIG: LayoutConfig = {
 
 export const CONFIG_PRESETS: Record<ConfigPresetKey, LayoutConfig> = {
   normal: NORMAL_DAY_CONFIG,
-  festival: FESTIVAL_DIWALI_CONFIG,
+  diwali: FESTIVAL_DIWALI_CONFIG,
+  pongal: FESTIVAL_PONGAL_CONFIG,
   dark: DARK_CARE_CONFIG,
 };
