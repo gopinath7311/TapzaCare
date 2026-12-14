@@ -1,9 +1,11 @@
 import React from 'react';
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {Image, Pressable, StyleSheet, Text, View} from 'react-native';
 import {useTheme} from '../../theme/ThemeContext';
 import {useI18n} from '../../i18n/I18nContext';
 import {SectionBackground} from '../common/SectionBackground';
+import {GradientBox} from '../common/GradientBox';
 import {AppIcon} from '../icons/AppIcon';
+import {resolveImageSource} from '../../assets/images';
 
 function getCategoryIcon(category) {
   switch (category) {
@@ -18,6 +20,47 @@ function getCategoryIcon(category) {
     default:
       return 'stethoscope';
   }
+}
+
+function TokenSlipVisual({tokenCode, theme}) {
+  return (
+    <View
+      style={[
+        styles.tokenSlip,
+        {
+          backgroundColor: theme.colors.surface,
+          borderColor: theme.colors.border,
+          borderRadius: theme.radii.sm,
+        },
+      ]}>
+      <View
+        style={[
+          styles.tokenHeaderLine,
+          {backgroundColor: theme.colors.skeletonBase},
+        ]}
+      />
+      <Text
+        style={[
+          styles.tokenCode,
+          {color: theme.colors.primary},
+        ]}>
+        {tokenCode ?? '#A127'}
+      </Text>
+      <View
+        style={[
+          styles.tokenSubLine,
+          {backgroundColor: theme.colors.skeletonBase},
+        ]}
+      />
+      <View
+        style={[
+          styles.tokenCheckBadge,
+          {backgroundColor: theme.colors.primary},
+        ]}>
+        <AppIcon name="check" color={theme.colors.onPrimary} size={11} />
+      </View>
+    </View>
+  );
 }
 
 export function ServiceGridSection({
@@ -35,8 +78,7 @@ export function ServiceGridSection({
       typeof item === 'object' &&
       item !== null &&
       typeof item.id === 'string' &&
-      typeof item.name === 'string' &&
-      typeof item.priceInr === 'number',
+      typeof item.name === 'string',
   );
 
   if (allItems.length === 0) {
@@ -53,19 +95,35 @@ export function ServiceGridSection({
       background={section.background}
       style={{
         paddingHorizontal: theme.spacing.md,
-        paddingVertical: theme.spacing.md,
+        paddingVertical: theme.spacing.sm,
       }}>
       <View style={[styles.headerRow, {marginBottom: theme.spacing.sm}]}>
-        {section.title ? (
-          <Text
-            style={[
-              styles.sectionTitle,
-              theme.typography.subtitle,
-              {color: theme.colors.textPrimary, flex: 1},
-            ]}>
-            {section.title}
-          </Text>
-        ) : null}
+        <View style={styles.titleWithIcon}>
+          {section.titleIcon ? (
+            <View
+              style={[
+                styles.titleIconBadge,
+                {backgroundColor: theme.colors.primarySoft},
+              ]}>
+              <AppIcon
+                name={section.titleIcon}
+                color={theme.colors.primary}
+                size={16}
+              />
+            </View>
+          ) : null}
+          {section.title ? (
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.sectionTitle,
+                theme.typography.subtitle,
+                {color: theme.colors.textPrimary, flexShrink: 1},
+              ]}>
+              {section.title}
+            </Text>
+          ) : null}
+        </View>
 
         {selectedFilter ? (
           <Pressable
@@ -90,13 +148,134 @@ export function ServiceGridSection({
                 : `${selectedFilter} ×`}
             </Text>
           </Pressable>
-        ) : null}
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              if (doctors[0]) {
+                onBookService(doctors[0], displayItems[0]?.name ?? t.bookAppointment);
+              }
+            }}
+            style={[styles.seeAllBtn, {minHeight: 36}]}>
+            <Text
+              style={[
+                theme.typography.caption,
+                {color: theme.colors.primary, fontWeight: '700'},
+              ]}>
+              {section.ctaLabel ?? 'See All'}
+            </Text>
+            <AppIcon name="arrow-right" color={theme.colors.primary} size={14} />
+          </Pressable>
+        )}
       </View>
 
       <View style={[styles.grid, {gap: theme.spacing.sm}]}>
-        {displayItems.map(service => {
+        {displayItems.map((service, idx) => {
           const matchedDoctor =
             doctors.find(d => d.id === service.doctorId) ?? doctors[0];
+
+          if (service.variant === 'featured') {
+            const toneKey = service.pastelTone ?? (idx % 2 === 0 ? 'mint' : 'lavender');
+            const pastel =
+              theme.colors.pastels[toneKey] ?? theme.colors.pastels.mint;
+            const imgSrc = resolveImageSource(service.imageKey, service.imageUrl);
+
+            return (
+              <Pressable
+                key={service.id}
+                accessibilityRole="button"
+                onPress={() => {
+                  if (matchedDoctor) {
+                    onBookService(matchedDoctor, service.name);
+                  }
+                }}
+                style={({pressed}) => [
+                  styles.featuredCardShell,
+                  {
+                    borderColor: theme.colors.border,
+                    borderRadius: theme.radii.md,
+                    opacity: pressed ? 0.9 : 1,
+                  },
+                ]}>
+                <GradientBox
+                  colors={[pastel.bgStart, pastel.bgEnd]}
+                  style={[styles.featuredInner, {padding: theme.spacing.sm}]}>
+                  <View style={styles.featuredLeft}>
+                    <View
+                      style={[
+                        styles.featuredIconDot,
+                        {backgroundColor: pastel.iconBg},
+                      ]}>
+                      <AppIcon
+                        name={service.icon || getCategoryIcon(service.category)}
+                        color={pastel.iconColor}
+                        size={15}
+                      />
+                    </View>
+                    <Text
+                      numberOfLines={1}
+                      style={[
+                        styles.featuredTitle,
+                        theme.typography.bodySmall,
+                        {color: theme.colors.textPrimary, marginTop: 6},
+                      ]}>
+                      {service.name}
+                    </Text>
+                    {service.subtitle ? (
+                      <Text
+                        numberOfLines={1}
+                        style={[
+                          styles.featuredSub,
+                          {color: theme.colors.textSecondary},
+                        ]}>
+                        {service.subtitle}
+                      </Text>
+                    ) : null}
+
+                    <View
+                      style={[
+                        styles.featuredCtaPill,
+                        {
+                          backgroundColor: pastel.ctaBg,
+                          borderRadius: theme.radii.pill,
+                          paddingHorizontal: theme.spacing.sm,
+                          marginTop: theme.spacing.sm,
+                        },
+                      ]}>
+                      <Text
+                        numberOfLines={1}
+                        style={[
+                          styles.featuredCtaText,
+                          {color: pastel.ctaText},
+                        ]}>
+                        {service.ctaLabel ?? t.bookAppointment}
+                      </Text>
+                      <AppIcon
+                        name="chevron-right"
+                        color={pastel.ctaText}
+                        size={13}
+                      />
+                    </View>
+                  </View>
+
+                  <View style={styles.featuredRight} pointerEvents="none">
+                    {imgSrc ? (
+                      <Image
+                        source={imgSrc}
+                        style={styles.featuredVisualImage}
+                        resizeMode="cover"
+                      />
+                    ) : (
+                      <TokenSlipVisual
+                        tokenCode={service.tokenCode}
+                        theme={theme}
+                      />
+                    )}
+                  </View>
+                </GradientBox>
+              </Pressable>
+            );
+          }
 
           return (
             <Pressable
@@ -127,7 +306,7 @@ export function ServiceGridSection({
                     },
                   ]}>
                   <AppIcon
-                    name={getCategoryIcon(service.category)}
+                    name={service.icon || getCategoryIcon(service.category)}
                     color={theme.colors.primary}
                     size={22}
                   />
@@ -174,26 +353,30 @@ export function ServiceGridSection({
               ) : null}
 
               <View style={[styles.bottomRow, {marginTop: theme.spacing.sm}]}>
-                <View style={styles.priceGroup}>
-                  <Text
-                    style={[
-                      styles.price,
-                      theme.typography.body,
-                      {color: theme.colors.textPrimary},
-                    ]}>
-                    ₹{service.priceInr}
-                  </Text>
-                  {service.originalPriceInr ? (
+                {typeof service.priceInr === 'number' ? (
+                  <View style={styles.priceGroup}>
                     <Text
                       style={[
-                        styles.mrp,
-                        theme.typography.caption,
-                        {color: theme.colors.textSecondary},
+                        styles.price,
+                        theme.typography.body,
+                        {color: theme.colors.textPrimary},
                       ]}>
-                      ₹{service.originalPriceInr}
+                      ₹{service.priceInr}
                     </Text>
-                  ) : null}
-                </View>
+                    {service.originalPriceInr ? (
+                      <Text
+                        style={[
+                          styles.mrp,
+                          theme.typography.caption,
+                          {color: theme.colors.textSecondary},
+                        ]}>
+                        ₹{service.originalPriceInr}
+                      </Text>
+                    ) : null}
+                  </View>
+                ) : (
+                  <View />
+                )}
 
                 <View
                   style={[
@@ -229,8 +412,28 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
+  titleWithIcon: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  titleIconBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   sectionTitle: {
-    fontWeight: '700',
+    fontWeight: '800',
+    letterSpacing: -0.2,
+  },
+  seeAllBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 4,
   },
   clearChip: {
     justifyContent: 'center',
@@ -241,8 +444,94 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'space-between',
   },
+  featuredCardShell: {
+    width: '48.2%',
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  featuredInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 112,
+  },
+  featuredLeft: {
+    flex: 1.25,
+    paddingRight: 4,
+  },
+  featuredIconDot: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  featuredTitle: {
+    fontWeight: '800',
+  },
+  featuredSub: {
+    fontSize: 11,
+    marginTop: 2,
+  },
+  featuredCtaPill: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 28,
+    paddingVertical: 4,
+    gap: 2,
+  },
+  featuredCtaText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  featuredRight: {
+    flex: 0.78,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+  featuredVisualImage: {
+    width: 58,
+    height: 82,
+    borderRadius: 10,
+  },
+  tokenSlip: {
+    width: 56,
+    height: 76,
+    borderWidth: 1,
+    padding: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  tokenHeaderLine: {
+    width: 28,
+    height: 4,
+    borderRadius: 2,
+    marginBottom: 8,
+  },
+  tokenCode: {
+    fontSize: 12,
+    fontWeight: '900',
+  },
+  tokenSubLine: {
+    width: 34,
+    height: 4,
+    borderRadius: 2,
+    marginTop: 8,
+  },
+  tokenCheckBadge: {
+    position: 'absolute',
+    right: -4,
+    bottom: -4,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   card: {
-    width: '48%',
+    width: '48.2%',
     borderWidth: 1,
     justifyContent: 'space-between',
   },
@@ -291,4 +580,3 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 });
-

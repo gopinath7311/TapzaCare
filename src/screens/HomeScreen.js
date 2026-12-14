@@ -3,10 +3,12 @@ import {
   Dimensions,
   Pressable,
   RefreshControl,
+  StatusBar,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import {useIsFocused} from '@react-navigation/native';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -28,6 +30,7 @@ import {withAlpha} from '../theme/tokens';
 const VIEWPORT_HEIGHT = Dimensions.get('window').height;
 
 export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
+  const isFocused = useIsFocused();
   const theme = useTheme();
   const {t, language, setLanguage} = useI18n();
   const insets = useSafeAreaInsets();
@@ -49,6 +52,14 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
   const [sectionPositions, setSectionPositions] = useState({});
   const [visibleBoundary, setVisibleBoundary] = useState(VIEWPORT_HEIGHT + 120);
   const [refreshing, setRefreshing] = useState(false);
+
+  const firstSectionIsHero = config.sections[0]?.type === 'hero_banner';
+  const useOverlayHeader =
+    !configLoading &&
+    firstSectionIsHero &&
+    config.header?.style !== 'solid';
+  const topInset = Math.max(insets.top, theme.spacing.sm);
+  const overlayHeaderHeight = topInset + 56;
 
   const updateBoundary = useCallback(offsetY => {
     setVisibleBoundary(prev => Math.max(prev, offsetY + VIEWPORT_HEIGHT + 80));
@@ -78,7 +89,7 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
     const padBottom = interpolate(
       scrollY.value,
       [0, 90],
-      [14, 8],
+      [12, 8],
       Extrapolation.CLAMP,
     );
     return {
@@ -86,9 +97,23 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
     };
   });
 
+  const headerSolidBackdropStyle = useAnimatedStyle(() => {
+    if (!useOverlayHeader) {
+      return {opacity: 1};
+    }
+    return {
+      opacity: interpolate(
+        scrollY.value,
+        [20, 120],
+        [0, 0.96],
+        Extrapolation.CLAMP,
+      ),
+    };
+  });
+
   const subtitleAnimatedStyle = useAnimatedStyle(() => ({
     opacity: interpolate(scrollY.value, [0, 56], [1, 0], Extrapolation.CLAMP),
-    height: interpolate(scrollY.value, [0, 56], [20, 0], Extrapolation.CLAMP),
+    height: interpolate(scrollY.value, [0, 56], [18, 0], Extrapolation.CLAMP),
   }));
 
   const handleQuickAction = useCallback(
@@ -142,24 +167,52 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
     configError && !configFromCache && !configLoading,
   );
 
-  const clinicSubtitle = useMemo(
-    () => (theme.festival ? t.clinicLocationFestival : t.clinicLocationNormal),
-    [theme.festival, t.clinicLocationFestival, t.clinicLocationNormal],
-  );
+  const clinicSubtitle = useMemo(() => {
+    if (config.header?.locationLabel) {
+      return config.header.locationLabel;
+    }
+    return theme.festival ? t.clinicLocationFestival : t.clinicLocationNormal;
+  }, [
+    config.header?.locationLabel,
+    theme.festival,
+    t.clinicLocationFestival,
+    t.clinicLocationNormal,
+  ]);
+
+  const showThemeToggle = config.header?.showThemeToggle ?? true;
+  const showLanguageToggle = config.header?.showLanguageToggle ?? true;
 
   return (
     <View style={[styles.screen, {backgroundColor: theme.colors.background}]}>
+      {isFocused ? (
+        <StatusBar
+          barStyle="light-content"
+          backgroundColor="transparent"
+          translucent
+        />
+      ) : null}
       <Animated.View
         style={[
-          styles.stickyHeader,
+          useOverlayHeader ? styles.overlayHeader : styles.stickyHeader,
           {
-            paddingTop: Math.max(insets.top, theme.spacing.sm),
+            paddingTop: topInset,
             paddingHorizontal: theme.spacing.md,
-            backgroundColor: theme.colors.primary,
-            borderBottomColor: withAlpha(theme.colors.onPrimary, 0.14),
           },
           headerContainerStyle,
         ]}>
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              backgroundColor: theme.colors.primary,
+              borderBottomWidth: 1,
+              borderBottomColor: withAlpha(theme.colors.onPrimary, 0.14),
+            },
+            headerSolidBackdropStyle,
+          ]}
+        />
+
         <View style={styles.headerTopRow}>
           <View style={styles.brandBlock}>
             <View style={styles.brandTitleRow}>
@@ -191,78 +244,90 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
           </View>
 
           <View style={[styles.headerPills, {gap: theme.spacing.xs}]}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Switch remote config theme"
-              onPress={cyclePreset}
-              style={({pressed}) => [
-                styles.headerPill,
-                {
-                  minHeight: theme.accessibility.minTouchTarget,
-                  borderRadius: theme.radii.pill,
-                  paddingHorizontal: theme.spacing.sm,
-                  backgroundColor: withAlpha(theme.colors.onPrimary, 0.18),
-                  opacity: pressed ? 0.85 : 1,
-                },
-              ]}>
-              <AppIcon
-                name={
-                  activePreset === 'festival'
-                    ? 'sparkles'
-                    : activePreset === 'dark'
-                    ? 'moon'
-                    : 'sun'
-                }
-                color={theme.colors.onPrimary}
-                size={15}
-              />
-              <Text
-                numberOfLines={1}
-                style={[
-                  theme.typography.caption,
+            {showThemeToggle ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Switch remote config theme"
+                onPress={cyclePreset}
+                style={({pressed}) => [
+                  styles.headerPill,
                   {
-                    color: theme.colors.onPrimary,
-                    fontWeight: '700',
-                    marginLeft: 5,
+                    minHeight: 38,
+                    borderRadius: theme.radii.pill,
+                    paddingHorizontal: theme.spacing.sm,
+                    backgroundColor: theme.colors.glassSurface,
+                    borderColor: theme.colors.glassBorder,
+                    opacity: pressed ? 0.85 : 1,
                   },
                 ]}>
-                {presetLabel}
-              </Text>
-            </Pressable>
+                <AppIcon
+                  name={
+                    activePreset === 'festival'
+                      ? 'sparkles'
+                      : activePreset === 'dark'
+                      ? 'moon'
+                      : 'sun'
+                  }
+                  color={theme.colors.onPrimary}
+                  size={15}
+                />
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    theme.typography.caption,
+                    {
+                      color: theme.colors.onPrimary,
+                      fontWeight: '700',
+                      marginLeft: 5,
+                    },
+                  ]}>
+                  {presetLabel}
+                </Text>
+              </Pressable>
+            ) : null}
 
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Switch language"
-              onPress={cycleLanguage}
-              style={({pressed}) => [
-                styles.langPill,
-                {
-                  minWidth: theme.accessibility.minTouchTarget,
-                  minHeight: theme.accessibility.minTouchTarget,
-                  borderRadius: theme.radii.pill,
-                  backgroundColor: theme.colors.surface,
-                  opacity: pressed ? 0.88 : 1,
-                },
-              ]}>
-              <Text
-                style={[
-                  theme.typography.caption,
-                  {color: theme.colors.primary, fontWeight: '800'},
+            {showLanguageToggle ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Switch language"
+                onPress={cycleLanguage}
+                style={({pressed}) => [
+                  styles.langPill,
+                  {
+                    minHeight: 38,
+                    paddingHorizontal: 10,
+                    borderRadius: theme.radii.pill,
+                    backgroundColor: theme.colors.surface,
+                    opacity: pressed ? 0.88 : 1,
+                  },
                 ]}>
-                {languageBadge}
-              </Text>
-            </Pressable>
+                <Text
+                  style={[
+                    theme.typography.caption,
+                    {color: theme.colors.primary, fontWeight: '800'},
+                  ]}>
+                  {languageBadge}
+                </Text>
+                <AppIcon
+                  name="chevron-down"
+                  color={theme.colors.primary}
+                  size={13}
+                />
+              </Pressable>
+            ) : null}
           </View>
         </View>
       </Animated.View>
 
       {configFromCache ? (
-        <StatusBanner
-          tone="warning"
-          message={t.cachedConfigBanner}
-          actionLabel={t.retry}
-          onAction={reloadConfig}
-        />
+        <View style={useOverlayHeader ? {marginTop: overlayHeaderHeight} : undefined}>
+          <StatusBanner
+            tone="warning"
+            message={t.cachedConfigBanner}
+            actionLabel={t.retry}
+            onAction={reloadConfig}
+          />
+        </View>
       ) : null}
 
       {configLoading && !refreshing ? (
@@ -362,9 +427,14 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
           {config.sections.map((section, index) => {
             const sectionY = sectionPositions[section.id];
             const enteredViewport =
-              index < 3 ||
+              index < 4 ||
               sectionY === undefined ||
               sectionY <= visibleBoundary;
+
+            const isHeroUnderOverlay =
+              index === 0 &&
+              useOverlayHeader &&
+              section.type === 'hero_banner';
 
             return (
               <SectionRenderer
@@ -382,6 +452,7 @@ export function HomeScreen({onNavigateTab, onOpenDoctorDetail}) {
                   openBookingSheet(doctor, serviceName)
                 }
                 onOpenDoctorDetail={onOpenDoctorDetail}
+                headerOffset={isHeroUnderOverlay ? overlayHeaderHeight : 0}
               />
             );
           })}
@@ -395,8 +466,15 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
+  overlayHeader: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 20,
+  },
   stickyHeader: {
-    borderBottomWidth: 1,
+    zIndex: 20,
   },
   headerTopRow: {
     flexDirection: 'row',
@@ -426,11 +504,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    maxWidth: 150,
+    maxWidth: 146,
+    borderWidth: 1,
   },
   langPill: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 2,
   },
   errorState: {
     flex: 1,
@@ -442,4 +523,3 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 });
-

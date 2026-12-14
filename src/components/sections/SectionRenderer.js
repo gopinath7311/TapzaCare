@@ -33,6 +33,7 @@ export function SectionRenderer({
   onQuickAction,
   onBookDoctor,
   onOpenDoctorDetail,
+  headerOffset = 0,
 }) {
   const progress = useSharedValue(enteredViewport ? 1 : 0);
 
@@ -66,6 +67,7 @@ export function SectionRenderer({
           section={section}
           scrollY={scrollY}
           onNavigateTab={onNavigateTab}
+          headerOffset={headerOffset}
         />
       );
       break;
@@ -74,7 +76,7 @@ export function SectionRenderer({
         <CategoryChipsSection
           section={section}
           selectedFilter={selectedCategoryFilter}
-          onSelectFilter={onSelectCategoryFilter}
+          onSelectFilter={onSelectFilterCompat(onSelectCategoryFilter)}
         />
       );
       break;
@@ -93,7 +95,9 @@ export function SectionRenderer({
           doctors={doctors}
           selectedFilter={selectedCategoryFilter}
           onClearFilter={() => onSelectCategoryFilter(null)}
-          onBookService={(doctor, serviceName) => onBookDoctor(doctor, serviceName)}
+          onBookService={(doctor, serviceName) =>
+            onBookDoctor(doctor, serviceName)
+          }
         />
       );
       break;
@@ -125,4 +129,8 @@ export function SectionRenderer({
       {inner}
     </Animated.View>
   );
+}
+
+function onSelectFilterCompat(fn) {
+  return fn;
 }

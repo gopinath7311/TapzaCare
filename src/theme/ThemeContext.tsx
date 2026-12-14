@@ -1,5 +1,5 @@
 import React, {createContext, useContext, useMemo} from 'react';
-import {FestivalConfig, RawThemeConfig} from '../types/config';
+import {FestivalConfig, PastelTone, RawThemeConfig} from '../types/config';
 import {NORMAL_DAY_CONFIG} from '../mock/configs';
 import {
   ACCESSIBILITY,
@@ -11,6 +11,15 @@ import {
   pickReadableTextColor,
   withAlpha,
 } from './tokens';
+
+export interface PastelCardPalette {
+  bgStart: string;
+  bgEnd: string;
+  iconBg: string;
+  iconColor: string;
+  ctaBg: string;
+  ctaText: string;
+}
 
 export interface AppTheme {
   colors: {
@@ -43,6 +52,9 @@ export interface AppTheme {
     morningBg: string;
     afternoonBg: string;
     nightBg: string;
+    glassSurface: string;
+    glassBorder: string;
+    pastels: Record<PastelTone, PastelCardPalette>;
   };
   isDark: boolean;
   festival?: FestivalConfig;
@@ -57,9 +69,34 @@ export function buildThemeFromConfig(raw: RawThemeConfig): AppTheme {
   const lightText = dark ? raw.textPrimary : raw.surface;
   const darkText = dark ? raw.background : raw.textPrimary;
 
-  const successBase = mixColors(raw.primary, raw.secondary, 0.2);
+  const successBase = mixColors(raw.primary, raw.secondary, 0.15);
   const warningBase = raw.accent;
   const errorBase = mixColors(raw.accent, raw.secondary, 0.35);
+
+  const skyAccent = mixColors(raw.secondary, raw.primary, 0.35);
+  const lavenderAccent = mixColors(raw.secondary, raw.accent, 0.3);
+  const mintAccent = raw.primary;
+  const peachAccent = raw.accent;
+
+  const makePastel = (baseAccent: string): PastelCardPalette => {
+    const bgStart = dark
+      ? mixColors(raw.surface, baseAccent, 0.2)
+      : mixColors(raw.surface, baseAccent, 0.14);
+    const bgEnd = dark
+      ? mixColors(raw.surface, baseAccent, 0.1)
+      : mixColors(raw.surface, baseAccent, 0.05);
+    const iconBg = dark
+      ? withAlpha(baseAccent, 0.25)
+      : withAlpha(baseAccent, 0.14);
+    return {
+      bgStart,
+      bgEnd,
+      iconBg,
+      iconColor: baseAccent,
+      ctaBg: baseAccent,
+      ctaText: pickReadableTextColor(baseAccent, lightText, darkText),
+    };
+  };
 
   return {
     colors: {
@@ -74,7 +111,7 @@ export function buildThemeFromConfig(raw: RawThemeConfig): AppTheme {
       onPrimary: pickReadableTextColor(raw.primary, lightText, darkText),
       onSecondary: pickReadableTextColor(raw.secondary, lightText, darkText),
       onAccent: pickReadableTextColor(raw.accent, lightText, darkText),
-      border: withAlpha(raw.textPrimary, dark ? 0.16 : 0.1),
+      border: withAlpha(raw.textPrimary, dark ? 0.16 : 0.09),
       primarySoft: withAlpha(raw.primary, dark ? 0.2 : 0.11),
       accentSoft: withAlpha(raw.accent, dark ? 0.22 : 0.13),
       secondarySoft: withAlpha(raw.secondary, dark ? 0.22 : 0.11),
@@ -85,13 +122,21 @@ export function buildThemeFromConfig(raw: RawThemeConfig): AppTheme {
       error: errorBase,
       errorSoft: withAlpha(errorBase, dark ? 0.24 : 0.13),
       overlay: withAlpha(raw.textPrimary, dark ? 0.65 : 0.45),
-      scrim: withAlpha(raw.secondary, dark ? 0.72 : 0.56),
+      scrim: withAlpha(raw.secondary, dark ? 0.72 : 0.48),
       skeletonBase: withAlpha(raw.textPrimary, dark ? 0.12 : 0.08),
       skeletonHighlight: withAlpha(raw.surface, dark ? 0.22 : 0.65),
       shadow: raw.textPrimary,
       morningBg: withAlpha(raw.accent, dark ? 0.18 : 0.1),
       afternoonBg: withAlpha(raw.primary, dark ? 0.18 : 0.1),
       nightBg: withAlpha(raw.secondary, dark ? 0.22 : 0.11),
+      glassSurface: withAlpha(raw.surface, dark ? 0.14 : 0.22),
+      glassBorder: withAlpha(raw.surface, dark ? 0.2 : 0.34),
+      pastels: {
+        sky: makePastel(skyAccent),
+        lavender: makePastel(lavenderAccent),
+        mint: makePastel(mintAccent),
+        peach: makePastel(peachAccent),
+      },
     },
     isDark: dark,
     festival: raw.festival,

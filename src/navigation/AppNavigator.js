@@ -200,7 +200,8 @@ export function AppNavigator() {
     <View style={styles.root}>
       <StatusBar
         barStyle={theme.isDark ? 'light-content' : 'dark-content'}
-        backgroundColor={theme.colors.primary}
+        backgroundColor="transparent"
+        translucent
       />
       <NavigationContainer ref={navigationRef} linking={LINKING_CONFIG}>
         <Stack.Navigator screenOptions={{headerShown: false}}>

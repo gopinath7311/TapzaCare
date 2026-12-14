@@ -18,6 +18,13 @@ export interface RawThemeConfig {
   festival?: FestivalConfig;
 }
 
+export interface HeaderConfig {
+  style?: 'overlay' | 'solid';
+  showThemeToggle?: boolean;
+  showLanguageToggle?: boolean;
+  locationLabel?: string;
+}
+
 export interface TabConfig {
   id: string;
   label: string;
@@ -40,14 +47,18 @@ export type KnownSectionType =
   | 'doctor_carousel'
   | 'offer_strip';
 
+export type PastelTone = 'sky' | 'lavender' | 'mint' | 'peach';
+
 export interface HeroBannerItem {
   id: string;
   title: string;
   subtitle: string;
   ctaLabel: string;
   imageUrl?: string;
+  imageKey?: string;
   badgeText?: string;
   targetScreen?: TabScreenKey;
+  slideDotsCount?: number;
 }
 
 export interface CategoryChipItem {
@@ -55,6 +66,7 @@ export interface CategoryChipItem {
   label: string;
   icon: string;
   filterKey?: string;
+  pastelTone?: PastelTone;
 }
 
 export interface QuickActionItem {
@@ -63,18 +75,27 @@ export interface QuickActionItem {
   subtitle?: string;
   icon: string;
   action: 'book' | 'prescriptions' | 'reminders' | 'family';
+  pastelTone?: PastelTone;
+  visualKey?: 'stethoscope' | 'pills' | 'clock' | 'hearts';
 }
 
 export interface ServiceGridItem {
   id: string;
   name: string;
   category: string;
-  priceInr: number;
+  priceInr?: number;
   originalPriceInr?: number;
   badge?: string;
   imageUrl?: string;
+  imageKey?: string;
   durationLabel?: string;
   doctorId?: string;
+  variant?: 'featured' | 'standard';
+  subtitle?: string;
+  ctaLabel?: string;
+  icon?: string;
+  pastelTone?: PastelTone;
+  tokenCode?: string;
 }
 
 export interface DoctorCarouselItem {
@@ -89,6 +110,11 @@ export interface OfferStripItem {
   code?: string;
   ctaLabel?: string;
   targetScreen?: TabScreenKey;
+  variant?: 'promo_card' | 'strip';
+  headlinePrefix?: string;
+  headlineAccent?: string;
+  subtitle?: string;
+  imageKey?: string;
 }
 
 export interface SectionConfig {
@@ -96,12 +122,16 @@ export interface SectionConfig {
   type: string;
   background: SectionBackground;
   title?: string;
+  subtitle?: string;
+  ctaLabel?: string;
+  titleIcon?: string;
   items: unknown[];
 }
 
 export interface LayoutConfig {
   version: number;
   theme: RawThemeConfig;
+  header?: HeaderConfig;
   tabs: TabConfig[];
   sections: SectionConfig[];
 }
@@ -180,6 +210,28 @@ export function validateLayoutConfig(input: unknown): LayoutConfig {
     };
   }
 
+  let header: HeaderConfig | undefined;
+  if (isRecord(input.header)) {
+    header = {
+      style:
+        input.header.style === 'overlay' || input.header.style === 'solid'
+          ? input.header.style
+          : undefined,
+      showThemeToggle:
+        typeof input.header.showThemeToggle === 'boolean'
+          ? input.header.showThemeToggle
+          : undefined,
+      showLanguageToggle:
+        typeof input.header.showLanguageToggle === 'boolean'
+          ? input.header.showLanguageToggle
+          : undefined,
+      locationLabel:
+        typeof input.header.locationLabel === 'string'
+          ? input.header.locationLabel
+          : undefined,
+    };
+  }
+
   if (!Array.isArray(input.tabs) || input.tabs.length === 0) {
     throw new Error('Config tabs must be a non-empty array');
   }
@@ -236,6 +288,18 @@ export function validateLayoutConfig(input: unknown): LayoutConfig {
         value: rawSection.background.value,
       },
       title: typeof rawSection.title === 'string' ? rawSection.title : undefined,
+      subtitle:
+        typeof rawSection.subtitle === 'string'
+          ? rawSection.subtitle
+          : undefined,
+      ctaLabel:
+        typeof rawSection.ctaLabel === 'string'
+          ? rawSection.ctaLabel
+          : undefined,
+      titleIcon:
+        typeof rawSection.titleIcon === 'string'
+          ? rawSection.titleIcon
+          : undefined,
       items: rawSection.items,
     };
   });
@@ -253,6 +317,7 @@ export function validateLayoutConfig(input: unknown): LayoutConfig {
       isDark: typeof input.theme.isDark === 'boolean' ? input.theme.isDark : undefined,
       festival,
     },
+    header,
     tabs,
     sections,
   };
