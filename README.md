@@ -1,97 +1,98 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Tapza Care — React Native (0.78.1)
 
-# Getting Started
+A calm, config-driven patient healthcare app built for Indian families on mid-range Android & iOS devices, using **React Native 0.78.1**, **strict TypeScript**, **Reanimated 3**, **Gesture Handler**, and a **mock server with runtime latency/failure switches**.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## How to Run
 
-## Step 1: Start Metro
+### Prerequisites
+- **Node.js** >= 18 (`v22` tested)
+- **Android**: JDK 17, Android SDK (`ANDROID_HOME`), Android Emulator or USB device
+- **iOS**: macOS + Xcode 15+, Ruby (`>= 2.6.10`) + Bundler / CocoaPods
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
-
-To start the Metro dev server, run the following command from the root of your React Native project:
-
-```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
+### 1. Install JavaScript dependencies
+```bash
+cd TapzaCare
+npm install
 ```
 
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
+### 2. Run on Android
+```bash
 npm run android
-
-# OR using Yarn
-yarn android
+# or
+npx react-native run-android
 ```
 
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
+### 3. Run on iOS
+First install CocoaPods (one-time per machine / Podfile update):
+```bash
+cd ios
 bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
 bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+cd ..
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+### 4. Run Tests, Typecheck & Lint
+```bash
+npx tsc --noEmit
+npm test
+npm run lint
+```
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+---
 
-## Step 3: Modify your app
+## Folder Structure & Why
 
-Now that you have successfully run the app, let's make changes!
+```text
+src/
+  types/          # Strict TypeScript contracts (LayoutConfig, Doctor, Slot, Prescription) + runtime validator
+  theme/          # Spacing/radii/typography scale + ThemeContext deriving all UI colors from remote config
+  i18n/           # English, Hindi (हिन्दी), and Telugu (తెలుగు) translations persisted in AsyncStorage
+  mock/           # Normal Day, Diwali Festival, and Night Care configs + Hyderabad/Vijayawada doctors & stateful mock server
+  services/       # AsyncStorage cache/persistence + API client with cached-config fallback
+  state/          # AppStateContext: config lifecycle, optimistic booking + 409 rollback, offline queue sync, dose tracking
+  components/
+    icons/        # Crisp react-native-svg vector icons (no font linking issues, themed dynamically)
+    common/       # SectionBackground (color/gradient/image), SkeletonLoader, StatusBanner, SuccessAnimation, SmartAvatar
+    sections/     # Config-driven home sections + SectionRenderer (skips unknown types cleanly)
+    booking/      # Gesture-driven BookingBottomSheet (Pan gesture + Reanimated spring)
+  navigation/     # Config-driven Bottom Tabs + Native Stack + tapzacare:// deep links
+  screens/        # Home, Bookings, DoctorDetail, Prescriptions, PrescriptionDetail, Profile (Mock Lab), AdminConfig
+```
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+Why this structure:
+- **Separation of config contract (`types/config.ts`) from rendering (`components/sections/`)**: A backend admin can reorder sections, swap themes (`Normal Day` ↔ `Diwali Festival` ↔ `Night Care`), or ship unknown future section types without touching component code.
+- **Theme derivation (`theme/ThemeContext.tsx`)**: Zero hard-coded hex values inside components. Semantic tokens (`border`, `successSoft`, `warningSoft`, `morningBg`, `onPrimary`, etc.) are computed dynamically from the remote `LayoutConfig.theme`.
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+---
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+## Key Features Implemented
 
-## Congratulations! :tada:
+1. **Zepto-Style Config-Driven Home (`HomeScreen`)**
+   - Collapsible sticky header that shrinks as you scroll (`useAnimatedScrollHandler`).
+   - Parallax `hero_banner`, `category_chips`, `quick_actions`, `service_grid` (₹ pricing + badges), `doctor_carousel`, and `offer_strip`.
+   - Each section owns its own `color`, `gradient` (SVG multi-stop gradient), or `image` background and animates into view as you scroll.
+   - Runtime switcher in header & Profile swaps **Normal Day**, **Diwali Festival**, and **Night Care (Dark)** with zero code changes.
+   - Unknown section types are safely skipped (`null`) and never crash.
 
-You've successfully run and modified your React Native App. :partying_face:
+2. **Gesture-Driven Booking Flow (`BookingBottomSheet`)**
+   - Pan gesture drag-to-dismiss / spring snap powered by `react-native-gesture-handler` + `react-native-reanimated`.
+   - Date chips (`YYYY-MM-DD`) + `GET /slots` with shape-matched skeleton loader, natural empty-date state, and retryable error state.
+   - Instant optimistic confirmation followed by `POST /bookings`: reconciles on `201`, rolls back cleanly on `409` conflict (try `Dr. Rameshwar Rao` today at `11:15`), or offers **Queue Offline** on network failure.
+   - Custom Reanimated + SVG `SuccessAnimation`.
 
-### Now what?
+3. **Prescriptions & Daily Medicine Schedule (`PrescriptionsScreen`, `PrescriptionDetailScreen`)**
+   - Realistic Hyderabad & Vijayawada clinic prescriptions grouped into **Morning**, **Afternoon**, and **Night** bands.
+   - Accessible 48pt+ **Mark Taken / Taken** checkboxes persisted per date in `AsyncStorage`, plus daily reminder toggle.
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+4. **Resilience, i18n, Deep Links & Live Config Lab**
+   - **Profile → Network & Resilience Controls** toggles `2.2s` slow latency, `GET /config` failure (falls back to cached config with retry banner), `GET /slots` failure, `POST /bookings` failure, and empty lists.
+   - **English / हिन्दी / తెలుగు** i18n layer.
+   - **In-App Live Config JSON Editor** (`AdminConfigScreen`) with a 1-tap `+ Unknown Section` safety test.
+   - Deep links configured for `tapzacare://doctor/:doctorId` and `tapzacare://prescription/:prescriptionId`.
 
-# Troubleshooting
+---
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+## What Was Cut / Deferred & Why
+- **Native OS Push Notifications (`notifee` / local scheduled alarms)**: Kept reminder toggles persisted in state/AsyncStorage rather than adding platform alarm permissions/native notification channels so Android/iOS setup stays frictionless.
+- **Lottie binary assets**: Implemented a custom vector + Reanimated celebration animation (`SuccessAnimation.tsx`) instead of `lottie-react-native` to keep bundle size lean and avoid extra native pod/gradle overhead while still delivering smooth 60fps UI-thread motion.
