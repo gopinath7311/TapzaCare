@@ -1,34 +1,35 @@
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   BackHandler,
-  Dimensions,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import {Gesture, GestureDetector} from 'react-native-gesture-handler';
 import Animated, {
+  Easing,
+  cancelAnimation,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
-  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useTheme} from '../../theme/ThemeContext';
 import {useI18n} from '../../i18n/I18nContext';
 import {useAppState} from '../../state/AppStateContext';
-import {fetchSlots} from '../../services/apiClient';
+import {fetchSlots, getSlotsSync} from '../../services/apiClient';
 import {getUpcomingDates} from '../../mock/mockServer';
 import {SmartAvatar} from '../common/SmartAvatar';
 import {SlotsSkeleton} from '../common/SkeletonLoader';
 import {SuccessAnimation} from '../common/SuccessAnimation';
 import {AppIcon} from '../icons/AppIcon';
 
-const SCREEN_HEIGHT = Dimensions.get('window').height;
-const SHEET_HEIGHT = Math.min(SCREEN_HEIGHT * 0.88, 680);
+const OPEN_DURATION_MS = 210;
+const CLOSE_DURATION_MS = 160;
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = [
@@ -61,20 +62,46 @@ function formatDateChip(isoDate, index, todayLabel, tomorrowLabel) {
 }
 
 export function BookingBottomSheet({onNavigateToBookings}) {
+  const {bookingTarget, closeBookingSheet} = useAppState();
+
+  if (!bookingTarget) {
+    return null;
+  }
+
+  return (
+    <BookingBottomSheetContent
+      key={`${bookingTarget.doctor.id}_${bookingTarget.serviceName ?? ''}`}
+      bookingTarget={bookingTarget}
+      closeBookingSheet={closeBookingSheet}
+      onNavigateToBookings={onNavigateToBookings}
+    />
+  );
+}
+
+function BookingBottomSheetContent({
+  bookingTarget,
+  closeBookingSheet,
+  onNavigateToBookings,
+}) {
   const theme = useTheme();
   const {t} = useI18n();
   const insets = useSafeAreaInsets();
-  const {
-    bookingTarget,
-    closeBookingSheet,
-    createOptimisticBooking,
-    queueOfflineBooking,
-  } = useAppState();
+  const {height: windowHeight} = useWindowDimensions();
+  const sheetHeight = Math.min(windowHeight * 0.88, 680);
+  const {createOptimisticBooking, networkSettings, queueOfflineBooking} =
+    useAppState();
 
+  const {doctor, serviceName} = bookingTarget;
   const dates = useMemo(() => getUpcomingDates(6), []);
-  const [selectedDate, setSelectedDate] = useState(dates[0] ?? '');
-  const [slots, setSlots] = useState([]);
-  const [slotsLoading, setSlotsLoading] = useState(false);
+  const firstDate = dates[0] ?? '';
+  const shouldFetchAsync =
+    networkSettings.slowLatency || networkSettings.failSlotsFetch;
+
+  const [selectedDate, setSelectedDate] = useState(firstDate);
+  const [slots, setSlots] = useState(() =>
+    shouldFetchAsync ? [] : getSlotsSync(doctor.id, firstDate),
+  );
+  const [slotsLoading, setSlotsLoading] = useState(shouldFetchAsync);
   const [slotsError, setSlotsError] = useState(null);
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -82,77 +109,191 @@ export function BookingBottomSheet({onNavigateToBookings}) {
   const [confirmedBooking, setConfirmedBooking] = useState(null);
   const [queuedBooking, setQueuedBooking] = useState(null);
 
-  const translateY = useSharedValue(SHEET_HEIGHT);
+  const translateY = useSharedValue(sheetHeight);
+  const backdropOpacity = useSharedValue(0);
   const dragStartY = useSharedValue(0);
+  const isClosingShared = useSharedValue(false);
+  const isClosingRef = useRef(false);
+  const closeTimerRef = useRef(null);
+  const isMountedRef = useRef(true);
+
+  const finishClose = useCallback(() => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    if (isMountedRef.current) {
+      closeBookingSheet();
+    }
+  }, [closeBookingSheet]);
 
   const animateClose = useCallback(() => {
-    translateY.value = withTiming(SHEET_HEIGHT, {duration: 200}, finished => {
-      if (finished) {
-        runOnJS(closeBookingSheet)();
-      }
-    });
-  }, [closeBookingSheet, translateY]);
-
-  const loadSlotsForDate = useCallback(async (doctorId, date) => {
-    setSlotsLoading(true);
-    setSlotsError(null);
-    setSelectedSlot(null);
-    try {
-      const result = await fetchSlots(doctorId, date);
-      setSlots(result);
-    } catch (err) {
-      setSlotsError(err instanceof Error ? err.message : 'Could not load slots');
-    } finally {
-      setSlotsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!bookingTarget) {
+    if (isClosingRef.current) {
       return;
     }
-    const firstDate = dates[0] ?? '';
-    setSelectedDate(firstDate);
-    setConfirmedBooking(null);
-    setQueuedBooking(null);
-    setBookingError(null);
-    setSelectedSlot(null);
-    translateY.value = SHEET_HEIGHT;
-    translateY.value = withSpring(0, {damping: 20, stiffness: 190});
-    loadSlotsForDate(bookingTarget.doctor.id, firstDate);
+    isClosingRef.current = true;
+    isClosingShared.value = true;
+    cancelAnimation(backdropOpacity);
+    cancelAnimation(translateY);
+    backdropOpacity.value = withTiming(0, {
+      duration: CLOSE_DURATION_MS,
+      easing: Easing.in(Easing.quad),
+    });
+    translateY.value = withTiming(
+      sheetHeight,
+      {duration: CLOSE_DURATION_MS, easing: Easing.in(Easing.cubic)},
+      () => {
+        runOnJS(finishClose)();
+      },
+    );
+    closeTimerRef.current = setTimeout(finishClose, CLOSE_DURATION_MS + 45);
+  }, [
+    backdropOpacity,
+    finishClose,
+    isClosingShared,
+    sheetHeight,
+    translateY,
+  ]);
+
+  const loadSlotsForDate = useCallback(
+    async (doctorId, date) => {
+      setSlotsError(null);
+      setSelectedSlot(null);
+      if (!networkSettings.slowLatency && !networkSettings.failSlotsFetch) {
+        setSlotsLoading(false);
+        setSlots(getSlotsSync(doctorId, date));
+        return;
+      }
+      setSlotsLoading(true);
+      try {
+        const result = await fetchSlots(doctorId, date);
+        if (isMountedRef.current) {
+          setSlots(result);
+        }
+      } catch (err) {
+        if (isMountedRef.current) {
+          setSlotsError(
+            err instanceof Error ? err.message : 'Could not load slots',
+          );
+        }
+      } finally {
+        if (isMountedRef.current) {
+          setSlotsLoading(false);
+        }
+      }
+    },
+    [networkSettings.failSlotsFetch, networkSettings.slowLatency],
+  );
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    const rafId = requestAnimationFrame(() => {
+      if (isClosingRef.current) {
+        return;
+      }
+      cancelAnimation(backdropOpacity);
+      cancelAnimation(translateY);
+      backdropOpacity.value = withTiming(1, {
+        duration: OPEN_DURATION_MS,
+        easing: Easing.out(Easing.quad),
+      });
+      translateY.value = withTiming(0, {
+        duration: OPEN_DURATION_MS,
+        easing: Easing.out(Easing.cubic),
+      });
+    });
+
+    if (shouldFetchAsync) {
+      loadSlotsForDate(doctor.id, firstDate);
+    }
 
     const backSub = BackHandler.addEventListener('hardwareBackPress', () => {
       animateClose();
       return true;
     });
-    return () => backSub.remove();
-  }, [animateClose, bookingTarget, dates, loadSlotsForDate, translateY]);
 
-  const panGesture = Gesture.Pan()
-    .onStart(() => {
-      dragStartY.value = translateY.value;
-    })
-    .onUpdate(event => {
-      const next = dragStartY.value + event.translationY;
-      translateY.value = Math.max(-24, next);
-    })
-    .onEnd(event => {
-      if (event.translationY > 130 || event.velocityY > 750) {
-        runOnJS(animateClose)();
-      } else {
-        translateY.value = withSpring(0, {damping: 20, stiffness: 200});
+    return () => {
+      isMountedRef.current = false;
+      cancelAnimationFrame(rafId);
+      cancelAnimation(backdropOpacity);
+      cancelAnimation(translateY);
+      if (closeTimerRef.current) {
+        clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
       }
-    });
+      backSub.remove();
+    };
+  }, [
+    animateClose,
+    backdropOpacity,
+    doctor.id,
+    firstDate,
+    loadSlotsForDate,
+    shouldFetchAsync,
+    translateY,
+  ]);
+
+  const panGesture = useMemo(
+    () =>
+      Gesture.Pan()
+        .activeOffsetY(6)
+        .onStart(() => {
+          if (isClosingShared.value) {
+            return;
+          }
+          cancelAnimation(translateY);
+          dragStartY.value = translateY.value;
+        })
+        .onUpdate(event => {
+          if (isClosingShared.value) {
+            return;
+          }
+          const next = dragStartY.value + event.translationY;
+          translateY.value = Math.max(-24, next);
+        })
+        .onEnd(event => {
+          if (isClosingShared.value) {
+            return;
+          }
+          if (event.translationY > 100 || event.velocityY > 600) {
+            isClosingShared.value = true;
+            cancelAnimation(backdropOpacity);
+            cancelAnimation(translateY);
+            backdropOpacity.value = withTiming(0, {
+              duration: CLOSE_DURATION_MS,
+              easing: Easing.in(Easing.quad),
+            });
+            translateY.value = withTiming(
+              sheetHeight,
+              {duration: CLOSE_DURATION_MS, easing: Easing.in(Easing.cubic)},
+              () => {
+                runOnJS(finishClose)();
+              },
+            );
+          } else {
+            translateY.value = withTiming(0, {
+              duration: 150,
+              easing: Easing.out(Easing.cubic),
+            });
+          }
+        }),
+    [
+      backdropOpacity,
+      dragStartY,
+      finishClose,
+      isClosingShared,
+      sheetHeight,
+      translateY,
+    ],
+  );
+
+  const backdropAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: backdropOpacity.value,
+  }));
 
   const sheetAnimatedStyle = useAnimatedStyle(() => ({
     transform: [{translateY: translateY.value}],
   }));
-
-  if (!bookingTarget) {
-    return null;
-  }
-
-  const {doctor, serviceName} = bookingTarget;
 
   const handleConfirm = async () => {
     if (!selectedSlot || submitting) {
@@ -211,17 +352,24 @@ export function BookingBottomSheet({onNavigateToBookings}) {
 
   return (
     <View style={styles.modalRoot} pointerEvents="box-none">
-      <Pressable
-        accessibilityLabel="Close booking sheet"
-        onPress={animateClose}
-        style={[styles.backdrop, {backgroundColor: theme.colors.overlay}]}
-      />
+      <Animated.View
+        style={[
+          styles.backdrop,
+          {backgroundColor: theme.colors.overlay},
+          backdropAnimatedStyle,
+        ]}>
+        <Pressable
+          accessibilityLabel="Close booking sheet"
+          onPress={animateClose}
+          style={StyleSheet.absoluteFill}
+        />
+      </Animated.View>
 
       <Animated.View
         style={[
           styles.sheet,
           {
-            height: SHEET_HEIGHT,
+            height: sheetHeight,
             backgroundColor: theme.colors.surface,
             borderTopLeftRadius: theme.radii.xl,
             borderTopRightRadius: theme.radii.xl,

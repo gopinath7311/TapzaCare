@@ -93,6 +93,50 @@ Why this structure:
 
 ---
 
+## Architecture Decisions
+
+- **Config-driven rendering (`types/config.ts` → `SectionRenderer.js`)**: Every home section (`hero_banner`, `category_chips`, `quick_actions`, `service_grid`, `doctor_carousel`, `offer_strip`) is validated at runtime by `validateLayoutConfig` before rendering. Unknown section `type` strings safely return `null` so newer backend configs never crash older app builds.
+- **Mathematically derived theme tokens (`theme/ThemeContext.tsx`)**: Components never import hard-coded hex colors. Surface contrast (`onPrimary`, `onAccent`), soft tinted chips (`primarySoft`, `successSoft`, `warningSoft`, `errorSoft`), and medicine schedule bands (`morningBg`, `afternoonBg`, `nightBg`) are computed from the remote `LayoutConfig.theme`.
+- **Gesture & UI-thread motion (`BookingBottomSheet.js`)**: Built directly on `Gesture.Pan()` (`react-native-gesture-handler`) + Reanimated 3 (`withTiming` / `cancelAnimation`) rather than third-party bottom-sheet wrappers, with synchronous local slot initialization (`getSlotsSync`) when latency simulation is off and a safety close timer so the modal never hangs on interrupted gestures.
+- **Stateful mock server + offline resilience (`mockServer.ts` + `AppStateContext.tsx`)**: Simulates `GET /config`, `GET /doctors`, `GET /slots`, `POST /bookings` (`201` / `409`), and `GET /prescriptions` with runtime switches for `2.2s` latency, endpoint failures, and empty states. Bookings update optimistically (`pending_sync` → `confirmed`), roll back cleanly on `409`, and queue offline via `AsyncStorage` when network calls fail.
+
+---
+
+## Download & Install APK (Android)
+
+A standalone signed release APK (`app-release.apk`, JS bundle + assets embedded—no Metro server required) is attached to the GitHub Release:
+
+1. Open [TapzaCare GitHub Releases](https://github.com/gopinath7311/TapzaCare/releases/latest) on your Android device (or download to your computer) and download **`app-release.apk`**.
+2. **Install directly on Android**: Tap the downloaded `.apk` file and allow **Install from unknown sources** for your browser/file manager if prompted.
+3. **Or install via ADB**:
+   ```bash
+   adb install -r app-release.apk
+   ```
+
+> To build the standalone APK locally from source:
+> ```bash
+> cd android && ./gradlew assembleRelease
+> # Output: android/app/build/outputs/apk/release/app-release.apk
+> ```
+
+---
+
+## Demo & Screenshots (`/docs`)
+
+Screenshots and the 2–3 minute demo video (covering runtime theme switching, booking flow with forced failure/offline queue, and prescription reminders) live under `/docs`.
+
+---
+
+## Honest Time Spent
+
+**Total: ~9 hours**
+- **~1.5 hrs** — Project setup (`RN 0.78.1`, Reanimated 3, Gesture Handler, Navigation, deep links, Jest/TS config) and strict config/clinic TypeScript contracts + `ThemeContext` token derivation.
+- **~3.0 hrs** — Zepto-style home screen (`HomeScreen`, parallax `hero_banner`, `SectionBackground`, `service_grid`, `doctor_carousel`, `offer_strip`), runtime festival/dark themes, and EN/HI/TE i18n layer.
+- **~2.5 hrs** — Gesture-driven `BookingBottomSheet`, stateful `MockTapzaServer` (`409` conflict, `2.2s` latency/failure lab), optimistic booking & offline queue, `PrescriptionsScreen` + `PrescriptionDetailScreen` dose tracker, and `AdminConfigScreen`.
+- **~2.0 hrs** — Visual polish (custom SVG `SuccessAnimation`, Indian doctor portrait avatars, glassmorphic quick actions, Profile header wrapping fix, smooth non-hanging bottom sheet transitions), unit/component tests, release APK build, and documentation.
+
+---
+
 ## What Was Cut / Deferred & Why
 - **Native OS Push Notifications (`notifee` / local scheduled alarms)**: Kept reminder toggles persisted in state/AsyncStorage rather than adding platform alarm permissions/native notification channels so Android/iOS setup stays frictionless.
 - **Lottie binary assets**: Implemented a custom vector + Reanimated celebration animation (`SuccessAnimation.tsx`) instead of `lottie-react-native` to keep bundle size lean and avoid extra native pod/gradle overhead while still delivering smooth 60fps UI-thread motion.

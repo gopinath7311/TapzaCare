@@ -111,8 +111,10 @@ class MockTapzaServer {
   }
 
   private async simulateLatency(): Promise<void> {
-    const delayMs = this.networkSettings.slowLatency ? 2200 : 240;
-    await new Promise<void>(resolve => setTimeout(resolve, delayMs));
+    if (!this.networkSettings.slowLatency) {
+      return;
+    }
+    await new Promise<void>(resolve => setTimeout(resolve, 2200));
   }
 
   /**
@@ -136,13 +138,9 @@ class MockTapzaServer {
   }
 
   /**
-   * GET /slots?doctorId=&date=YYYY-MM-DD
+   * Synchronous slot lookup for instant local rendering when latency simulation is off.
    */
-  async getSlots(doctorId: string, date: string): Promise<Slot[]> {
-    await this.simulateLatency();
-    if (this.networkSettings.failSlotsFetch) {
-      throw new MockHttpError(502, 'GET /slots failed: unable to fetch clinic calendar');
-    }
+  getSlotsSync(doctorId: string, date: string): Slot[] {
     if (this.networkSettings.emptySlots) {
       return [];
     }
@@ -168,6 +166,17 @@ class MockTapzaServer {
         available: !this.bookedSlotIds.has(slotId),
       };
     });
+  }
+
+  /**
+   * GET /slots?doctorId=&date=YYYY-MM-DD
+   */
+  async getSlots(doctorId: string, date: string): Promise<Slot[]> {
+    await this.simulateLatency();
+    if (this.networkSettings.failSlotsFetch) {
+      throw new MockHttpError(502, 'GET /slots failed: unable to fetch clinic calendar');
+    }
+    return this.getSlotsSync(doctorId, date);
   }
 
   /**

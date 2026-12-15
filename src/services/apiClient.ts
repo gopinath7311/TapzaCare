@@ -39,6 +39,10 @@ export async function fetchDoctors(): Promise<Doctor[]> {
   return mockTapzaServer.getDoctors();
 }
 
+export function getSlotsSync(doctorId: string, date: string): Slot[] {
+  return mockTapzaServer.getSlotsSync(doctorId, date);
+}
+
 export async function fetchSlots(doctorId: string, date: string): Promise<Slot[]> {
   return mockTapzaServer.getSlots(doctorId, date);
 }
