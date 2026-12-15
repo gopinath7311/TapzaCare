@@ -123,7 +123,15 @@ A standalone signed release APK (`app-release.apk`, JS bundle + assets embedded�
 
 ## Demo & Screenshots (`/docs`)
 
-Screenshots and the 2–3 minute demo video (covering runtime theme switching, booking flow with forced failure/offline queue, and prescription reminders) live under `/docs`.
+Screenshots and the 2–3 minute demo video (covering runtime theme switching, booking flow with forced failure/offline queue, and prescription reminders) live under `/docs`:
+
+- **Screenshots (`docs/screenshots/`)**:
+  - Normal Day theme: [`01-home-normal-hero.jpg`](docs/screenshots/01-home-normal-hero.jpg), [`02-home-normal-services.jpg`](docs/screenshots/02-home-normal-services.jpg), [`03-home-normal-doctors.jpg`](docs/screenshots/03-home-normal-doctors.jpg)
+  - Diwali Festival theme: [`04-home-diwali-hero.jpg`](docs/screenshots/04-home-diwali-hero.jpg), [`05-home-diwali-doctors.jpg`](docs/screenshots/05-home-diwali-doctors.jpg)
+  - Pongal Festival theme: [`06-home-pongal-hero.jpg`](docs/screenshots/06-home-pongal-hero.jpg), [`07-home-pongal-bundles.jpg`](docs/screenshots/07-home-pongal-bundles.jpg)
+  - Night Care (Dark) theme: [`08-home-night-care-dark.jpg`](docs/screenshots/08-home-night-care-dark.jpg)
+  - Booking & Prescriptions: [`09-booking-bottom-sheet.jpg`](docs/screenshots/09-booking-bottom-sheet.jpg), [`10-bookings-doctors-list.jpg`](docs/screenshots/10-bookings-doctors-list.jpg), [`11-prescription-schedule.jpg`](docs/screenshots/11-prescription-schedule.jpg)
+- **Demo Video**: [`docs/demo-walkthrough.mp4`](docs/demo-walkthrough.mp4) (recorded on Android device)
 
 ---
 
