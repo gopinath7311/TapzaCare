@@ -1,5 +1,6 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {Image, StyleSheet, Text, View} from 'react-native';
+import {resolveImageSource} from '../../assets/images';
 import {useTheme} from '../../theme/ThemeContext';
 
 function getInitials(name) {
@@ -14,10 +15,15 @@ function getInitials(name) {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-export function SmartAvatar({name, uri, size = 52}) {
+export function SmartAvatar({name, uri, imageKey, size = 52}) {
   const theme = useTheme();
   const [failed, setFailed] = useState(false);
   const initials = getInitials(name);
+  const source = resolveImageSource(imageKey, uri);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [imageKey, uri]);
 
   return (
     <View
@@ -41,10 +47,14 @@ export function SmartAvatar({name, uri, size = 52}) {
         ]}>
         {initials}
       </Text>
-      {uri && !failed ? (
+      {source && !failed ? (
         <Image
-          source={{uri}}
-          style={[StyleSheet.absoluteFill, {borderRadius: size / 2}]}
+          source={source}
+          resizeMode="cover"
+          style={[
+            styles.image,
+            {width: size, height: size, borderRadius: size / 2},
+          ]}
           onError={() => setFailed(true)}
         />
       ) : null}
@@ -58,6 +68,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     overflow: 'hidden',
+  },
+  image: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
   },
   initials: {
     fontWeight: '700',

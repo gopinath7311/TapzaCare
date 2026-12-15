@@ -20,6 +20,10 @@ export const LOCAL_IMAGE_ASSETS: Record<string, ImageSourcePropType> = {
   'pongal-family': require('./pongal-family.jpg'),
   'diwali-hero-bg': require('./diwali-hero-bg.jpg'),
   'diwali-offer': require('./diwali-offer.jpg'),
+  'doctor-rameshwar': require('./doctor-rameshwar.jpg'),
+  'doctor-lakshmi': require('./doctor-lakshmi.jpg'),
+  'doctor-ananya': require('./doctor-ananya.jpg'),
+  'doctor-karthik': require('./doctor-karthik.jpg'),
 };
 
 export function resolveImageSource(

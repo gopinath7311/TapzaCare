@@ -94,6 +94,7 @@ export function ProfileScreen({onOpenAdminEditor}) {
             <AppIcon name="sparkles" color={theme.colors.primary} size={20} />
             <Text
               style={[
+                styles.cardHeaderTitle,
                 theme.typography.subtitle,
                 {color: theme.colors.textPrimary, fontWeight: '700'},
               ]}>
@@ -133,6 +134,7 @@ export function ProfileScreen({onOpenAdminEditor}) {
                   />
                   <Text
                     style={[
+                      styles.pillLabel,
                       theme.typography.caption,
                       {
                         color: selected
@@ -194,6 +196,7 @@ export function ProfileScreen({onOpenAdminEditor}) {
                   ]}>
                   <Text
                     style={[
+                      styles.pillLabel,
                       theme.typography.bodySmall,
                       {
                         color: selected
@@ -225,6 +228,7 @@ export function ProfileScreen({onOpenAdminEditor}) {
             <AppIcon name="sliders" color={theme.colors.accent} size={20} />
             <Text
               style={[
+                styles.cardHeaderTitle,
                 theme.typography.subtitle,
                 {color: theme.colors.textPrimary, fontWeight: '700'},
               ]}>
@@ -281,6 +285,7 @@ export function ProfileScreen({onOpenAdminEditor}) {
                 borderColor: theme.colors.primary,
                 borderRadius: theme.radii.md,
                 minHeight: 48,
+                paddingHorizontal: theme.spacing.sm,
                 marginTop: theme.spacing.sm,
                 opacity: pressed ? 0.88 : 1,
               },
@@ -288,6 +293,7 @@ export function ProfileScreen({onOpenAdminEditor}) {
             <AppIcon name="shield" color={theme.colors.primary} size={18} />
             <Text
               style={[
+                styles.pillLabel,
                 theme.typography.bodySmall,
                 {
                   color: theme.colors.primary,
@@ -315,6 +321,7 @@ export function ProfileScreen({onOpenAdminEditor}) {
             <AppIcon name="users" color={theme.colors.secondary} size={20} />
             <Text
               style={[
+                styles.cardHeaderTitle,
                 theme.typography.subtitle,
                 {color: theme.colors.textPrimary, fontWeight: '700'},
               ]}>
@@ -369,6 +376,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
+  cardHeaderTitle: {
+    flex: 1,
+  },
   pillGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -378,6 +388,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
+    maxWidth: '100%',
+  },
+  pillLabel: {
+    flexShrink: 1,
   },
   switchRow: {
     flexDirection: 'row',

@@ -78,7 +78,12 @@ export function DoctorCarouselSection({
               },
             ]}>
             <View style={[styles.topRow, {gap: theme.spacing.sm}]}>
-              <SmartAvatar name={doctor.name} uri={doctor.photoUrl} size={52} />
+              <SmartAvatar
+                name={doctor.name}
+                imageKey={doctor.photoKey}
+                uri={doctor.photoUrl}
+                size={52}
+              />
               <View style={styles.infoCol}>
                 {entry.highlightTag ? (
                   <View

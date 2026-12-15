@@ -270,7 +270,12 @@ export function BookingsScreen({onOpenDoctorDetail}) {
                 },
               ]}>
               <View style={[styles.doctorRow, {gap: theme.spacing.sm}]}>
-                <SmartAvatar name={doctor.name} uri={doctor.photoUrl} size={56} />
+                <SmartAvatar
+                  name={doctor.name}
+                  imageKey={doctor.photoKey}
+                  uri={doctor.photoUrl}
+                  size={56}
+                />
                 <View style={{flex: 1}}>
                   <Text
                     style={[

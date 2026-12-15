@@ -86,7 +86,12 @@ export function DoctorDetailScreen({doctorId, onGoBack}) {
             },
           ]}>
           <View style={[styles.topRow, {gap: theme.spacing.md}]}>
-            <SmartAvatar name={doctor.name} uri={doctor.photoUrl} size={74} />
+            <SmartAvatar
+              name={doctor.name}
+              imageKey={doctor.photoKey}
+              uri={doctor.photoUrl}
+              size={74}
+            />
             <View style={{flex: 1}}>
               <Text
                 style={[
